@@ -1,3 +1,4 @@
+import { cloudNames, glm, googleModels, cloudPolicy, type CloudModel } from '../shared/cloud'
 import type { ModelChoice, Picker, ConnectProgress } from '../app/connection'
 import { parseReply, turnSchema, type ChatLine, type Generation } from '../server/lib/dialogue'
 import { ApiIssue } from './transport'
@@ -41,7 +42,10 @@ const service =
   typeof cloudRoot === 'string' && cloudRoot === 'https://heartline-chat-tw-play.kting0722.chatgpt.site'
     ? cloudRoot
     : ''
-let online: ModelChoice | undefined
+let online: ModelChoice[] = []
+const clientId = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) =>
+  n.toString(16).padStart(2, '0'),
+).join('')
 let active: ModelChoice | undefined
 let worker: Worker | undefined
 let counter = 0
@@ -102,7 +106,12 @@ function handleNote(info: WorkerNote) {
     current.fail(new ApiIssue(error, info.issue === 'lost' ? 410 : 502, 0))
   } else current.done(info)
 }
-function run(kind: 'load' | 'chat', params: object, update?: Task['update'],timeout=20000): Promise<WorkerNote> {
+function run(
+  kind: 'load' | 'chat',
+  params: object,
+  update?: Task['update'],
+  timeout = 20000,
+): Promise<WorkerNote> {
   if (job) throw new ApiIssue('仍在處理上一則訊息。', 429, 1)
   if (!worker) throw new ApiIssue('模型已卸載。', 410, 0)
   const id = ++counter
@@ -121,7 +130,7 @@ function run(kind: 'load' | 'chat', params: object, update?: Task['update'],time
     worker!.postMessage({ kind, id, ...params })
   })
 }
-async function lookup(): Promise<ModelChoice | undefined> {
+async function lookup(): Promise<ModelChoice[] | undefined> {
   if (!service) return
   try {
     const r = await fetch(service + '/heartline/status', {
@@ -132,25 +141,39 @@ async function lookup(): Promise<ModelChoice | undefined> {
     })
     if (!r.ok) return
     const result = await r.json()
-    const options: Record<string, [string, string]> = {
-      'glm-4.7-flash': ['GLM-4.7-Flash', 'Z.ai'],
-      'qwen/qwen3.8-27b': ['Qwen3.8 27B', 'Groq'],
-      'z-ai/glm-5.3:free': ['GLM-5.3', 'OpenRouter'],
-    }
-    if (
-      result.available === true &&
-      typeof result.model === 'string' &&
-      Object.hasOwn(options, result.model)
-    ) {
-      const [name, destination] = options[result.model]
-      return {
+    if (result.available !== true || result.version !== 3 || !Array.isArray(result.models)) return
+    const ids: CloudModel[] = [...googleModels, glm].filter((m) => result.models.includes(m))
+    const choices: ModelChoice[] = []
+    const usable: CloudModel[] = Array.isArray(result.usable)
+      ? ids.filter((id) => result.usable.includes(id))
+      : result.ready === false
+        ? []
+        : ids
+    const google = ids.find((m) => m !== glm)
+    const first = usable[0]
+    if (google)
+      choices.push({
         id: 'cloud',
-        name,
-        destination,
+        name: cloudNames[google],
+        destination: ids.includes(glm) ? 'Google 或備援的 Z.ai' : 'Google',
+        badge: '預設 · 免下載',
+        detail: !first
+          ? '服務暫時受限，稍後再試。'
+          : first !== google
+            ? '主模型暫停，目前優先使用 ' + cloudNames[first] + '。'
+            : '自動備援，聊天中會顯示實際回覆的模型。',
+        blocked: !first,
+      })
+    if (ids.includes(glm))
+      choices.push({
+        id: 'glm',
+        name: cloudNames[glm],
+        destination: 'Z.ai',
         badge: '免下載',
-        detail: '由 ' + destination + ' 的免費 API 回覆，模型額度由所有玩家共用。',
-      }
-    }
+        detail: usable.includes(glm) ? '只使用 Z.ai 的免費模型。' : 'Z.ai 暫時受限，稍後再試。',
+        blocked: !usable.includes(glm),
+      })
+    return choices
   } catch {
     /* Only offer a hosted model once confirmed by the server. */
   }
@@ -158,17 +181,18 @@ async function lookup(): Promise<ModelChoice | undefined> {
 export const picker: Picker = {
   async list() {
     const [gpu, c] = await Promise.all([canRun(), lookup()])
-    online = c
+    online = c || []
     return [
-      ...(c ? [c] : []),
+      ...online,
       ...devices.map((m) => (gpu ? m : { ...m, blocked: true, detail: '此裝置不支援所需的 WebGPU 功能。' })),
     ]
   },
   async select(id, update) {
     if (active?.id === id) return
     release()
-    if (id === 'cloud' && online) {
-      active = online
+    const remote = online.find((m) => m.id === id && !m.blocked)
+    if (remote) {
+      active = remote
       return
     }
     const model = devices.find((m) => m.id === id)
@@ -195,20 +219,30 @@ export const picker: Picker = {
   cancel: release,
   release,
 }
-export async function infer(messages: ChatLine[],timeout=20000): Promise<Generation> {
+export async function infer(messages: ChatLine[], timeout = 20000): Promise<Generation> {
   if (!active || active.destination) throw new ApiIssue('模型未載入。', 410, 0)
-  const result = await run('chat', { messages, schema: turnSchema },undefined,timeout)
+  const result = await run('chat', { messages, schema: turnSchema }, undefined, timeout)
   return parseReply(result.raw)
 }
 export async function hosted<T>(payload: object): Promise<T> {
   if (!service || !active?.destination) throw new ApiIssue('雲端 AI 尚未啟用。', 503, 0)
   try {
+    let message: object = payload
+    if ('op' in payload && payload.op === 'start' && 'player' in payload) {
+      const p = payload.player as { adult: boolean; hobbies: string[] }
+      message = {
+        ...payload,
+        route: active.id === 'glm' ? 'glm' : 'auto',
+        consent: cloudPolicy,
+        player: { adult: p.adult, hobbies: p.hobbies, nickname: '玩家', prefer: '皆可', job: '', style: '' },
+      }
+    }
     const res = await fetch(service + '/heartline/game', {
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json', 'X-Heartline-Client': clientId },
+      body: JSON.stringify(message),
       cache: 'no-store',
       signal: AbortSignal.timeout(25500),
     })

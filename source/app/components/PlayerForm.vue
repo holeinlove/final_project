@@ -4,7 +4,11 @@ import { ArrowLeft, ArrowRight, Check, UserRound, Shuffle } from 'lucide-vue-nex
 import type { Player, Mode } from '../../shared/data'
 const props = defineProps<{ player: Player; seconds: number; mode: Mode; cloud: string }>()
 const emit = defineEmits<{ submit: [Player]; back: []; seconds: [number] }>()
-const draft = ref({ ...props.player, hobbies: [...props.player.hobbies] })
+const draft = ref({
+  ...props.player,
+  adult: props.mode === 'live' && props.cloud ? false : props.player.adult,
+  hobbies: [...props.player.hobbies],
+})
 const nicknames = ['小晴', '阿澈', '小魚', '栗子', '小湯', '阿岑', '小橘', '凱凱']
 const hobbies = [
   '電玩',
@@ -128,7 +132,11 @@ function random() {
       </fieldset>
       <label class="check">
         <input v-model="draft.adult" data-testid="adult" type="checkbox" required />
-        我確認以成年角色進行這次練習
+        {{
+          mode === 'live' && cloud
+            ? '我已滿 18 歲，會使用虛構資料，並同意本局雲端處理方式。'
+            : '我確認以成年角色進行這次練習'
+        }}
       </label>
       <p class="note">
         {{

@@ -6,6 +6,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 const site = process.env.SITE_URL || 'http://127.0.0.1:4279/'
 const model = process.env.TEST_DEVICE || 'quality'
+const cloud = ['cloud', 'glm'].includes(model)
+const gateway = 'heartline-chat-tw-play.kting0722.chatgpt.site'
+const responses = []
 const n = Number(process.env.TEST_NPC ?? 2)
 const folder = process.env.EVIDENCE_DIR || 'docs/evidence/device-' + model
 const ask = process.env.TEST_LINES
@@ -24,7 +27,7 @@ await mkdir(folder, { recursive: true })
 const browser = await chromium.launchPersistentContext(resolve(process.env.QA_PROFILE || '.data/qa-device'), {
   channel: 'chrome',
   headless: true,
-  viewport: { width: 1366, height: 812 },
+  viewport: { width: Number(process.env.QA_WIDTH || 1366), height: Number(process.env.QA_HEIGHT || 812) },
   locale: 'zh-TW',
 })
 const p = browser.pages()[0] || (await browser.newPage())
@@ -53,6 +56,13 @@ browser.on('request', (q) => {
   if (started && !pathname.startsWith('/cdn-cgi/'))
     network.push(q.method() + ' ' + host + pathname.slice(0, 60))
 })
+p.on('response', (r) => {
+  const { host, pathname } = new URL(r.url())
+  if (host === gateway && pathname === '/heartline/game') {
+    const used = r.headers()['x-heartline-model']
+    if (used) responses.push(used)
+  }
+})
 const click = (id) => p.getByTestId(id).click()
 const snap = async (name) => {
   await p.waitForTimeout(260)
@@ -61,6 +71,10 @@ const snap = async (name) => {
 }
 const turns = []
 try {
+  if (process.env.STAGE_HTML === '1' && new URL(site).href === 'https://holeinlove.github.io/final_project/')
+    await p.route(site, (route) =>
+      route.fulfill({ path: '.data/static/index.html', contentType: 'text/html; charset=utf-8' }),
+    )
   const r = await p.goto(site, { timeout: 60000, waitUntil: 'load' })
   assert.equal(r.status(), 200)
   await p.getByLabel('遊戲設定').click()
@@ -70,6 +84,8 @@ try {
   await p.getByTestId('choose-' + model).waitFor()
   await snap('options')
   assert.ok(await p.getByTestId('choose-' + model).isEnabled())
+  if (model === 'cloud')
+    assert.equal(await p.getByTestId('choose-cloud').getAttribute('aria-pressed'), 'true')
   await click('choose-' + model)
   approved = true
   await click('load-model')
@@ -124,13 +140,21 @@ try {
   }
   const duplicates = turns.length - new Set(turns.map((t) => t.reply)).size
   assert.equal(duplicates, 0)
-  if (model !== 'cloud') assert.deepEqual(network, [])
+  if (cloud) {
+    assert.ok(
+      network.every((q) => q === 'POST ' + gateway + '/heartline/game'),
+      'Unexpected browser requests',
+    )
+    assert.equal(responses.length, turns.length)
+    if (model === 'glm') assert.ok(responses.every((id) => id === 'glm-4.7-flash'))
+    assert.ok([...hosts].every((h) => h === gateway || h === new URL(site).host))
+  } else assert.deepEqual(network, [])
   assert.deepEqual(errors, [])
 } finally {
-  console.log('Hosts', Array.from(hosts).join(', '), 'unexpected requests', network.length)
+  console.log('Hosts', Array.from(hosts).join(', '), 'requests during play', network.length)
   await writeFile(
     folder + '/turns.json',
-    JSON.stringify({ model, n, turns, errors, network, hosts: [...hosts] }, null, 2),
+    JSON.stringify({ model, n, turns, errors, responses, network, hosts: [...hosts] }, null, 2),
   )
   await browser.close()
 }

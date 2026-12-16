@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayModel } from '../../shared/cloud'
 import { computed, ref } from 'vue'
 import {
   ArrowRight,
@@ -21,6 +22,11 @@ const props = defineProps<{
   reduced: boolean
 }>()
 defineEmits<{ pair: []; again: []; home: [] }>()
+const usedModels = computed(
+  () =>
+    [...new Set(props.report.logs.map((l) => displayModel(l.modelId)).filter(Boolean))].join(' / ') ||
+    props.model,
+)
 const skills = computed(() => dimensions(props.report.logs))
 const ups = computed(() =>
   props.report.logs
@@ -57,7 +63,7 @@ function save() {
         JSON.stringify(
           {
             mode: props.mode,
-            model: props.model,
+            model: usedModels.value,
             character: cast[props.n].name,
             options: props.options,
             skills: skills.value,
@@ -80,7 +86,7 @@ function save() {
     <div class="page-top">
       <div class="eyebrow">
         <MessagesSquare />
-        {{ mode === 'live' ? model : '預設示範，不是即時 AI' }}
+        {{ mode === 'live' ? usedModels : '預設示範，不是即時 AI' }}
       </div>
       <h1>與{{ cast[n].name }}的聊天回顧</h1>
     </div>
@@ -177,7 +183,11 @@ function save() {
           <span class="turn-number">{{ String(l.turn).padStart(2, '0') }}</span>
           <strong>{{ l.tag }}</strong>
           <small v-if="l.responseSource">
-            {{ l.responseSource === 'AI' ? 'AI 回覆' : '規則處理 · ' + l.responseSource }}
+            {{
+              l.responseSource === 'AI'
+                ? displayModel(l.modelId) || 'AI 回覆'
+                : '規則處理 · ' + l.responseSource
+            }}
           </small>
           <span class="points">{{ signed(l.delta) }} → {{ l.score }} 分</span>
           <ChevronDown :size="18" />

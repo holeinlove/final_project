@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797436239324,
+      "tag": "0000_heartline_limits",
+      "breakpoints": true
+    }
+  ]
+}

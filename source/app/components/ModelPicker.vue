@@ -83,10 +83,34 @@ async function choose() {
           <CircleCheck v-if="chosen === choice.id" class="picked" :size="20" />
         </button>
       </div>
-      <p v-if="option?.destination" class="model-policy">
-        本局對話將經遊戲伺服器送至 {{ option.destination }}。請用虛構資料，別留下電話、住址或其他個資。回覆由
-        AI 生成，可能有誤。
-      </p>
+      <div v-if="option?.destination" class="model-policy" data-testid="cloud-disclosure">
+        限年滿 18 歲遊玩。當局訊息經遊戲伺服器送至 {{ option.destination }}。請只輸入虛構內容，避免個資。
+        <template v-if="option.id === 'cloud'">
+          Google 可能使用免費服務的對話改善產品。
+          <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">
+            資料說明
+          </a>
+        </template>
+        <details>
+          <summary>對話如何處理</summary>
+          <p v-if="option.id === 'cloud'">
+            優先使用 Gemini 3.5 Flash-Lite。若服務受限，依序嘗試 3.8 Flash、4 Hydrogen、3.6 Flash 及
+            GLM-4.7-Flash。只在
+            <a
+              href="https://ai.google.dev/gemini-api/docs/available-regions"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Google 支援免費使用的地區
+            </a>
+            遊玩，歐洲經濟區、英國及瑞士請選其他模式。
+          </p>
+          <p>
+            遊戲會傳送已選興趣與本局發言，暱稱、職業、個性欄位保留在裝置。為避免重複計分，伺服器會暫存加密的結果，45
+            分鐘後失效並在開新局時清理。AI 可能答錯。
+          </p>
+        </details>
+      </div>
       <p v-else-if="option" class="model-policy">
         聊天在這台裝置內處理。首次從 Hugging Face 和 GitHub 載入模型，建議使用
         Wi-Fi。瀏覽器可能保留模型快取。AI 有時會記錯細節。
@@ -114,7 +138,7 @@ async function choose() {
         data-testid="load-model"
         @click="choose"
       >
-        {{ option.destination ? '同意並開始聊天' : '載入模型，開始遊戲' }}
+        {{ option.destination ? '同意並繼續' : '載入模型，開始遊戲' }}
         <ArrowRight :size="18" />
       </button>
       <button
@@ -130,6 +154,21 @@ async function choose() {
   </section>
 </template>
 <style scoped>
+.model-policy details {
+  margin-top: 6px;
+}
+.model-policy summary,
+.model-policy a {
+  color: #99354e;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.model-picker .model-policy details p {
+  font-size: 13px;
+  line-height: 1.65;
+  margin-top: 6px;
+}
 .model-picker {
   text-align: left;
 }

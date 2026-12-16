@@ -1,0 +1,69 @@
+{
+  "model": "cloud",
+  "n": 3,
+  "turns": [
+    {
+      "text": "我剛收養一隻小貓，牠的名字叫海鹽。",
+      "reply": "海鹽這個名字聽起來好可愛喔。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 2944,
+      "score": "39"
+    },
+    {
+      "text": "你會不會覺得這名字太奇怪了？",
+      "reply": "不會啊，聯想到貓咪軟綿綿又帶點灰白毛色，很搭耶。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1877,
+      "score": "43"
+    },
+    {
+      "text": "我剛剛打錯了，牠其實叫海苔。",
+      "reply": "海苔聽起來更可愛欸，好像一隻小飯糰。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1893,
+      "score": "47"
+    },
+    {
+      "text": "我還去逛了一家二手書店，整個下午都在那裡。",
+      "reply": "二手書店很有挖寶的感覺，我也蠻喜歡待在那邊的。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1862,
+      "score": "47"
+    },
+    {
+      "text": "考考你，我養的是什麼，牠叫什麼名字？",
+      "reply": "你養的是貓，叫海苔呀。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1884,
+      "score": "51"
+    },
+    {
+      "text": "我最近有點擔心牠怕生，先別給我建議，想跟你聊聊就好。",
+      "reply": "嗯嗯，剛到新環境真的會比較緊張。我在這裡陪你聊天。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1899,
+      "score": "55"
+    }
+  ],
+  "errors": [],
+  "responses": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite"
+  ],
+  "network": [
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game"
+  ],
+  "hosts": [
+    "holeinlove.github.io",
+    "heartline-chat-tw-play.kting0722.chatgpt.site"
+  ]
+}

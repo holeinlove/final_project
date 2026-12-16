@@ -165,6 +165,7 @@ export type Player = {
 export type Mode = 'demo' | 'live'
 export type Options = { seconds: 0 | 30 | 60; force: boolean }
 export type Change = {
+  modelId?: string
   responseSource?: 'AI' | '界線保護' | '記憶校對' | '對話修正'
   score: number
   delta: number
@@ -202,7 +203,7 @@ export type PublicState = {
   finish: End
   reply?: Pick<
     Change,
-    'messages' | 'emotion' | 'gesture' | 'intensity' | 'delta' | 'event' | 'responseSource'
+    'messages' | 'emotion' | 'gesture' | 'intensity' | 'delta' | 'event' | 'responseSource' | 'modelId'
   >
   story?: string
 }

@@ -288,6 +288,7 @@ export function reveal(s: State, token: string): PublicState {
       ? {
           messages: last.messages,
           ...(last.responseSource ? { responseSource: last.responseSource } : {}),
+          ...(last.modelId ? { modelId: last.modelId } : {}),
           emotion: last.emotion,
           intensity: last.intensity,
           gesture: last.gesture,

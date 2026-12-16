@@ -67,7 +67,9 @@ try {
       }
     }
     await p.getByRole('link', { name: '線上閱讀' }).click()
+    await p.waitForLoadState('load')
     await p.locator('#version').waitFor()
+    await p.waitForFunction(()=>document.readyState==='complete' && document.images.length>=2 && [...document.images].every(img=>img.complete&&img.naturalWidth>0))
     await snap('model')
     if (width === 1366) {
       await context.setOffline(true)

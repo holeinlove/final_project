@@ -7,6 +7,6 @@
 - downloads.html 是下載中心。要再下載完整套件，請前往線上網站。離線包本身不會再包含一個相同的 ZIP。
 - Heartline-spec.md 是原始需求。ITERATION-AND-ACCEPTANCE.md 說明修正和測試。evidence/v2.0 內有截圖及紀錄。
 
-離線版使用規則回覆。要用即時 Qwen3 請查看 [GitHub](https://github.com/holeinlove/final_project) 的本機 AI 啟動說明。遊戲重整後會重開，完成的聊天可從結算畫面下載。請保管好自己的檔案。
+離線版使用規則回覆。年滿 18 歲可開啟[線上版](https://holeinlove.github.io/final_project/) 使用 Gemini 3.5 Flash-Lite 雲端對話，免安裝、免登入，請只用虛構內容。要用即時 Qwen3 請查看 [GitHub](https://github.com/holeinlove/final_project) 的本機 AI 啟動說明。遊戲重整後會重開，完成的聊天可從結算畫面下載。請保管好自己的檔案。
 
 [線上試玩](https://holeinlove.github.io/final_project/) · [下載中心](https://holeinlove.github.io/final_project/downloads.html)

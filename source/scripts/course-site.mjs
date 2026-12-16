@@ -146,7 +146,26 @@ for (const dir of ['quality', 'small', 'replay', 'pet', 'listen', 'cafe']) {
   ])
     copy(root + name, 'evidence/v2.1/' + dir + '/' + name)
 }
-const version = '2.1'
+for (const [name, n] of [
+  ['gemini', 8],
+  ['pet', 6],
+]) {
+  const dir = 'docs/evidence/cloud-ai/' + name + '/'
+  const record = read(dir + 'turns.json')
+  const log = JSON.parse(record)
+  safe(record)
+  assert.equal(log.model, 'cloud')
+  assert.equal(log.turns.length, n)
+  assert.equal(log.errors.length, 0)
+  assert.ok(log.responses.length === n && log.responses.every((x) => x === 'gemini-3.5-flash-lite'))
+  assert.ok(
+    log.network.every((x) => x === 'POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game'),
+  )
+  assert.doesNotMatch(record, /token|credential|clientId|authorization|api_key/i)
+  for (const item of ['turns.json', 'options.png', 'turn-2.png', 'turn-5.png', 'turn-' + n + '.png'])
+    copy(dir + item, 'evidence/v2.2/' + name + '/' + item)
+}
+const version = '2.2'
 const download = read('course/downloads.html')
 save('downloads.html', download)
 for (const f of [
@@ -176,6 +195,7 @@ const allow = new Set([
   '.png',
   '.woff2',
   '.json',
+  '.sql',
   '.yaml',
   '.ps1',
   '.cmd',

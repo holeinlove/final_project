@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { displayModel } from '../../shared/cloud'
+import { privateText } from '../../shared/privacy'
 import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import {
   Timer,
@@ -31,10 +33,12 @@ const props = defineProps<{
   mode: Mode
   options: Options
   model: string
+  usesCloud?: boolean
   sound: boolean
 }>()
 const emit = defineEmits<{ complete: [Report]; profile: []; demo: []; reset: [] }>()
 const state = ref(props.initial)
+const actualModel = computed(() => displayModel(state.value.reply?.modelId) || props.model)
 const person = computed(() => cast[props.n])
 const lines = ref<{ side: 'me' | 'them'; text: string }[]>([])
 const clock = new PlayClock()
@@ -149,6 +153,7 @@ async function showMessages(messages: string[], opening = false) {
   tick()
   void scrollDown()
 }
+const privacyNotice = computed(() => props.usesCloud && props.mode === 'live' && privateText(draft.value))
 function issue(e: unknown) {
   const problem = e instanceof ApiIssue ? e : new ApiIssue('網路連線中斷，計時已暫停。', 0, 0)
   error.value = problem.message
@@ -166,7 +171,15 @@ async function send(retry = false) {
     if (phase.value !== 'error' || retrySeconds.value || !pending || tries.value >= 2 || finishing.value)
       return
   } else {
-    if (busy.value || !draft.value.trim() || count.value > 300 || composing.value || confirmExit.value) return
+    if (
+      privacyNotice.value ||
+      busy.value ||
+      !draft.value.trim() ||
+      count.value > 300 ||
+      composing.value ||
+      confirmExit.value
+    )
+      return
     if (props.sound && window.AudioContext) {
       audio ??= new AudioContext()
       void audio.resume().catch(() => {})
@@ -327,7 +340,7 @@ onBeforeUnmount(() => {
           </div>
           <div class="mode-info">
             <Info :size="15" />
-            {{ mode === 'demo' ? '預設示範，不是即時 AI' : model }}
+            {{ mode === 'demo' ? '預設示範，不是即時 AI' : actualModel }}
           </div>
         </div>
       </div>
@@ -345,7 +358,9 @@ onBeforeUnmount(() => {
                     ? '預設示範，不是即時 AI'
                     : state.reply?.responseSource && state.reply.responseSource !== 'AI'
                       ? '本句由規則處理 · ' + state.reply.responseSource
-                      : 'AI 虛構角色'
+                      : props.usesCloud
+                        ? actualModel
+                        : 'AI 虛構角色'
                 }}
                 <span v-if="typing">· 正在輸入</span>
               </p>
@@ -403,6 +418,7 @@ onBeforeUnmount(() => {
           </button>
           <button v-if="dead" @click="emit('reset')">重新配對</button>
         </div>
+        <p v-if="privacyNotice" class="private-alert" role="alert">訊息可能含個資或金鑰，請移除後再送出。</p>
         <form class="composer" @submit.prevent="send()">
           <div>
             <textarea
@@ -423,7 +439,7 @@ onBeforeUnmount(() => {
             class="send"
             data-testid="send"
             aria-label="送出"
-            :disabled="busy || !draft.trim() || count > 300"
+            :disabled="privacyNotice || busy || !draft.trim() || count > 300"
           >
             <SendHorizontal :size="22" />
           </button>
@@ -447,3 +463,14 @@ onBeforeUnmount(() => {
     </div>
   </main>
 </template>
+
+<style scoped>
+.private-alert {
+  color: #982f50;
+  font-size: 14px;
+  background: #fff2e9;
+  padding: 8px 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+</style>

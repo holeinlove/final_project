@@ -1,0 +1,86 @@
+{
+  "model": "cloud",
+  "n": 2,
+  "turns": [
+    {
+      "text": "那你為什麼沒有買啊？",
+      "reply": "因為房間已經沒空瓶子裝了啦。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1915,
+      "score": "38"
+    },
+    {
+      "text": "我跟你一樣每次都繞很多圈，太多喜歡的東西，偏偏都好貴",
+      "reply": "真的，常常拿起來又放回去。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1895,
+      "score": "42"
+    },
+    {
+      "text": "我倒是買了條藍色圍巾給妹妹，因為下週她生日",
+      "reply": "藍色圍巾聽起來很保暖耶，她收到一定很開心。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1869,
+      "score": "48"
+    },
+    {
+      "text": "她最喜歡藍色了，可是最近天氣很熱，送這個好像不適合？",
+      "reply": "對耶，現在用真的有點熱，不過可以先收著等冬天戴。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1901,
+      "score": "52"
+    },
+    {
+      "text": "你記得我要送誰什麼嗎？",
+      "reply": "你要送妹妹藍色圍巾啊。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 2366,
+      "score": "57"
+    },
+    {
+      "text": "欸我剛發現我坐火車坐過站了，超糗",
+      "reply": "哈哈趕快下車搭回頭車吧。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1901,
+      "score": "60"
+    },
+    {
+      "text": "猜我為什麼會坐過站哈哈",
+      "reply": "該不會是滑手機太專心了吧。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 11102,
+      "score": "64"
+    },
+    {
+      "text": "因為一直跟你聊天啊",
+      "reply": "哎唷，那真的不好意思啦，趕快先看路吧。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1895,
+      "score": "64"
+    }
+  ],
+  "errors": [],
+  "responses": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite"
+  ],
+  "network": [
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game"
+  ],
+  "hosts": [
+    "heartline-chat-tw-play.kting0722.chatgpt.site"
+  ]
+}

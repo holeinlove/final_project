@@ -316,6 +316,7 @@ onBeforeUnmount(() => {
       v-else-if="screen === 'chat' && start"
       :key="round"
       :initial="start"
+      :uses-cloud="!!destination"
       :mode="mode"
       :model="modelName"
       :n="n"
