@@ -1,4 +1,17 @@
-# 心動頻率 v2.0 開發與驗收
+# 心動頻率 v2.1 開發與驗收
+
+## 瀏覽器即時 AI
+
+[選擇模型](evidence/v2.1/quality/options.png) · [禮物記憶](evidence/v2.1/quality/turn-5.png) · [跨話題記憶](evidence/v2.1/pet/turn-5.png) · [測試方法與免費額度](FREE-AI.md)
+
+現在可在支援 WebGPU 的裝置直接載入模型。遊戲檢查每段話的說話者，保留原始對話順序。模型重複先前的追問時，保留本輪新內容，刪掉重複句。若角色又離題，會檢查玩家的提醒並標記校正來源。合成測試各局詳見以下紀錄。
+
+- 陳宇哲的[面試與傾聽](evidence/v2.1/listen/turns.json)
+- 林子翔的[咖啡店與改口](evidence/v2.1/cafe/turns.json)
+- 許芷晴的[市集與價格](evidence/v2.1/replay/turns.json)，另比較[4B](evidence/v2.1/quality/turns.json)和[2B](evidence/v2.1/small/turns.json)對收禮人的記憶
+- 沈若曦的[寵物名字與換話題](evidence/v2.1/pet/turns.json)
+
+## v2.0 規則練習的修正紀錄
 
 ## 角色為什麼會一直換話題？
 

@@ -631,7 +631,7 @@ export function repairTurn(s: State, text: string): { messages: string[]; emotio
     !explicit ? cue : '',
     !explicit && recentComplaints && subject ? '你是想接著說' + subject.name + '，對嗎？' : '',
     subject ? topicLine(s, subject, focus, false) : '',
-    subject ? '先說回' + subject + '。你希望我先回答哪一段？' : '',
+    subject ? '先說回' + subject.name + '。你希望我先回答哪一段？' : '',
     '你願意再說一次最想讓我知道的那句嗎？',
     '剛才的問題我想好好回你。',
     '我先不猜你想表達什麼了。',

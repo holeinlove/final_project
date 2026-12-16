@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { ArrowLeft, ArrowRight, Check, UserRound, Shuffle } from 'lucide-vue-next'
 import type { Player, Mode } from '../../shared/data'
-const props = defineProps<{ player: Player; seconds: number; mode: Mode; cloud: boolean }>()
+const props = defineProps<{ player: Player; seconds: number; mode: Mode; cloud: string }>()
 const emit = defineEmits<{ submit: [Player]; back: []; seconds: [number] }>()
 const draft = ref({ ...props.player, hobbies: [...props.player.hobbies] })
 const nicknames = ['小晴', '阿澈', '小魚', '栗子', '小湯', '阿岑', '小橘', '凱凱']
@@ -135,7 +135,7 @@ function random() {
           mode === 'demo'
             ? '預設示範由規則回覆，開啟限時挑戰時會優先安排事件。'
             : cloud
-              ? '對話與角色資料會送至 Groq 產生回覆。'
+              ? '對話會送至 ' + cloud + ' 產生回覆。'
               : '對話由本機模型處理。'
         }}請勿輸入真實個資。
       </p>

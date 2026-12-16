@@ -111,7 +111,7 @@ const hover: Mood[] = ['excited', 'excited', 'shy', 'happy']
           :disabled="!ready"
           @click="emit('begin', 'live')"
         >
-          開始遊戲
+          {{ provider === 'web' ? '即時 AI 聊天' : '開始遊戲' }}
           <ArrowRight :size="22" />
         </button>
         <button
@@ -121,7 +121,7 @@ const hover: Mood[] = ['excited', 'excited', 'shy', 'happy']
           @click="emit('begin', 'demo')"
         >
           <Play :size="17" fill="currentColor" />
-          {{ provider === 'offline' ? '開始遊戲' : '示範模式' }}
+          {{ provider === 'offline' ? '開始遊戲' : provider === 'web' ? '規則練習' : '示範模式' }}
         </button>
         <button v-if="provider === 'offline'" class="btn light hero-btn" @click="emit('studio')">
           <Clapperboard :size="18" />
@@ -133,6 +133,7 @@ const hover: Mood[] = ['excited', 'excited', 'shy', 'happy']
         {{ provider === 'offline' ? '虛構成年角色' : 'AI 虛構成年角色' }}
         <span>·</span>
         <template v-if="!ready">確認連線中</template>
+        <template v-else-if="provider === 'web'">免登入 · 自選聊天模式</template>
         <template v-else-if="available">
           <Cpu :size="15" />
           {{ provider === 'local' ? '本機 AI 已就緒' : 'Groq AI 已就緒' }}
@@ -141,7 +142,11 @@ const hover: Mood[] = ['excited', 'excited', 'shy', 'happy']
         <template v-else>未連接 AI，可玩規則示範</template>
       </div>
     </div>
-    <footer v-if="provider === 'offline' && classroom" class="course-links" aria-label="專案文件">
+    <footer
+      v-if="(provider === 'offline' || provider === 'web') && classroom"
+      class="course-links"
+      aria-label="專案文件"
+    >
       <a href="./Heartline.html" download="Heartline.html">下載遊戲</a>
       <a href="./downloads.html">下載中心</a>
       <a href="./Heartline-conversation.html">對話紀錄</a>

@@ -152,6 +152,7 @@ async function showMessages(messages: string[], opening = false) {
 function issue(e: unknown) {
   const problem = e instanceof ApiIssue ? e : new ApiIssue('網路連線中斷，計時已暫停。', 0, 0)
   error.value = problem.message
+  if (problem.status === 422) tries.value = 2
   retryAt.value = Date.now() + problem.retry * 1000
   dead.value = problem.status === 410 || problem.status === 409
   phase.value = 'error'
@@ -339,7 +340,13 @@ onBeforeUnmount(() => {
             <div>
               <b>{{ person.name }}</b>
               <p>
-                {{ mode === 'demo' ? '預設示範，不是即時 AI' : 'AI 虛構角色' }}
+                {{
+                  mode === 'demo'
+                    ? '預設示範，不是即時 AI'
+                    : state.reply?.responseSource && state.reply.responseSource !== 'AI'
+                      ? '本句由規則處理 · ' + state.reply.responseSource
+                      : 'AI 虛構角色'
+                }}
                 <span v-if="typing">· 正在輸入</span>
               </p>
             </div>

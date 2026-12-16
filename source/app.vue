@@ -26,10 +26,11 @@ import {
   type Report,
 } from './shared/data'
 import { request, serviceInfo } from './app/http'
+import { picker, type ModelChoice } from './app/connection'
 import './app/assets/pages.css'
 import './app/assets/chat.css'
 type Screen = 'home' | 'create' | 'match' | 'chat' | 'report' | 'studio'
-type Dialog = '' | 'help' | 'settings' | 'character' | 'unavailable'
+type Dialog = '' | 'help' | 'settings' | 'character' | 'unavailable' | 'choose'
 const screen = ref<Screen>('home'),
   modal = ref<Dialog>(''),
   preview = ref(0),
@@ -43,6 +44,17 @@ const available = ref(false),
   ready = ref(false),
   provider = ref('none'),
   model = ref('')
+const selected = ref<ModelChoice>()
+const device = computed(
+  () => provider.value === 'local' || (provider.value === 'web' && !selected.value?.destination),
+)
+const destination = computed(() => (provider.value === 'groq' ? 'Groq' : selected.value?.destination || ''))
+function chosen(choice: ModelChoice) {
+  selected.value = choice
+  model.value = choice.name
+  mode.value = 'live'
+  go('create')
+}
 const player = ref<Player>({ nickname: '', adult: false, prefer: '皆可', hobbies: [], style: '', job: '' })
 const queue = ref<number[]>([]),
   n = ref(0),
@@ -82,7 +94,14 @@ function go(page: Screen) {
   window.scrollTo(0, 0)
 }
 function home() {
-  if (screen.value !== 'chat') go('home')
+  if (screen.value !== 'chat') {
+    go('home')
+    if (provider.value === 'web') {
+      picker.release()
+      selected.value = undefined
+      model.value = ''
+    }
+  }
 }
 function navigate() {
   if (screen.value === 'chat') return
@@ -102,6 +121,16 @@ async function status() {
   }
 }
 function begin(m: Mode) {
+  if (m === 'live' && provider.value === 'web') {
+    open('choose')
+    return
+  }
+  if (m === 'demo' && provider.value === 'web') {
+    picker.release()
+    selected.value = undefined
+    model.value = ''
+  }
+
   if (m === 'live' && !available.value) {
     open('unavailable')
     return
@@ -175,7 +204,10 @@ onMounted(() => {
   }
   window.addEventListener('hashchange', navigate)
 })
-onBeforeUnmount(() => window.removeEventListener('hashchange', navigate))
+onBeforeUnmount(() => {
+  window.removeEventListener('hashchange', navigate)
+  picker.release()
+})
 </script>
 <template>
   <div :class="['game-shell', { reduce: reduced, 'in-game': screen === 'chat' }]">
@@ -200,7 +232,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', navigate))
           <span>角色劇場</span>
         </button>
         <span v-if="screen === 'chat'" class="mode-pill">
-          {{ mode === 'demo' ? '規則示範' : provider === 'local' ? '本機 AI' : '雲端 AI' }}
+          {{ mode === 'demo' ? '規則示範' : device ? '本機 AI' : '雲端 AI' }}
         </span>
         <button class="icon-btn" aria-label="遊戲設定" @click="open('settings')"><Settings2 /></button>
       </nav>
@@ -220,7 +252,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', navigate))
       :player="player"
       :seconds="seconds"
       :mode="mode"
-      :cloud="provider === 'groq'"
+      :cloud="destination"
       @back="home"
       @submit="find"
       @seconds="switchSeconds"
@@ -366,7 +398,13 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', navigate))
             收到訊息時播放提示音
           </label>
           <p class="note">
-            本機僅儲存這三項偏好。{{ available ? '使用模型：' + model : '目前僅可使用示範模式。' }}
+            本機僅儲存這三項偏好。{{
+              available && model
+                ? '使用模型：' + model
+                : provider === 'web'
+                  ? '可在首頁選擇 AI 或規則練習。'
+                  : '目前僅可使用示範模式。'
+            }}
           </p>
           <button class="btn primary full" @click="close">完成</button>
         </template>
@@ -400,6 +438,7 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', navigate))
           <p>結束後會逐句說明加減分和改寫方式。分數與表情只代表遊戲狀態，無法推斷真人是否同意邀約。</p>
           <button class="btn primary full" @click="close">知道了</button>
         </template>
+        <ModelPicker v-if="modal === 'choose'" @selected="chosen" @demo="begin('demo')" />
         <template v-if="modal === 'unavailable'">
           <h2>AI 目前未連線</h2>
           <p>請以本機模型啟動器開啟，或讓伺服器設定 Groq 金鑰。也可以直接用規則示範完成一局。</p>

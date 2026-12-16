@@ -32,6 +32,15 @@ const safe = (s) => {
 }
 safe(web)
 save('index.html', web)
+for (const name of [
+  'heartline-v21.js',
+  'mlc-v0289.js',
+  'traditional.js',
+  'mlc-LICENSE.txt',
+  'opencc-LICENSE.txt',
+  'opencc-third-party.md',
+])
+  copy('.data/static/engine/' + name, 'engine/' + name)
 save('Heartline.html', web)
 save('.nojekyll', '')
 const spec = read('Chat_Dating_Simulator_Work_Spec_v1_1.md')
@@ -117,10 +126,36 @@ for (const f of [
 ]) {
   copy('docs/evidence/sites-games/' + f, 'evidence/v2.0/' + f)
 }
-const version = '2.0'
+for (const file of ['web-home.png', 'web-mobile-home.png', 'web-studio.png'])
+  copy('docs/evidence/web21-games/' + file, 'evidence/v2.1/' + file)
+for (const dir of ['quality', 'small', 'replay', 'pet', 'listen', 'cafe']) {
+  const root = 'docs/evidence/browser-ai/' + dir + '/'
+  const trace = JSON.parse(read(root + 'turns.json'))
+  assert.ok(
+    trace.errors.length === 0 &&
+      trace.network.length === 0 &&
+      trace.turns.length === (['small', 'quality', 'replay'].includes(dir) ? 8 : dir === 'pet' ? 6 : 5),
+    dir,
+  )
+  for (const name of [
+    'turns.json',
+    'options.png',
+    'turn-2.png',
+    'turn-5.png',
+    'turn-' + trace.turns.length + '.png',
+  ])
+    copy(root + name, 'evidence/v2.1/' + dir + '/' + name)
+}
+const version = '2.1'
 const download = read('course/downloads.html')
 save('downloads.html', download)
-for (const f of ['PORTABLE-README.md', 'ITERATION-AND-ACCEPTANCE.md', 'SUBMISSION-v2.0.md', 'README.md']) {
+for (const f of [
+  'PORTABLE-README.md',
+  'ITERATION-AND-ACCEPTANCE.md',
+  'SUBMISSION-v2.0.md',
+  'README.md',
+  'FREE-AI.md',
+]) {
   const contents = read('course/' + f)
   safe(contents)
   save(f, contents)

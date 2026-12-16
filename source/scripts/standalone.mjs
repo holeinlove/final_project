@@ -6,12 +6,15 @@ import { build, normalizePath } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
+const webBuild = process.argv.includes('--web')
 const localOnly = {
   name: 'practice-only',
   enforce: 'pre',
   resolveId(source, importer) {
+    if (webBuild && importer && (source === './app/connection' || source === '../connection'))
+      return normalizePath(resolve('offline/engine.ts'))
     if (importer && (source === './app/http' || source === '../http'))
-      return normalizePath(resolve('offline/transport.ts'))
+      return normalizePath(resolve(webBuild ? 'offline/web.ts' : 'offline/transport.ts'))
   },
 }
 const compiled = await build({
@@ -76,8 +79,8 @@ const html = `<!doctype html><html lang="zh-Hant-TW"><head>
 ${licences}
 -->
 </body></html>`
-mkdirSync('release', { recursive: true })
-writeFileSync('release/Heartline-Offline.html', html)
+mkdirSync(webBuild ? '.data' : 'release', { recursive: true })
+writeFileSync(webBuild ? '.data/game-base.html' : 'release/Heartline-Offline.html', html)
 console.log(
   'Self-contained game',
   Buffer.byteLength(html),

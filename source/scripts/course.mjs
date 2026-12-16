@@ -46,8 +46,8 @@ pages.push(`<article class="cover"><div class="intro"><div><strong>Heartline</st
 <h1>心動頻率</h1><p>線上聊天模擬攻略傳</p></div>
 <div class="links"><b>生成式 AI 期末專案${cfg.author ? '　' + escape(cfg.author) : ''}</b>
 <div>${film ? link(film, 'YouTube 影片，1 分 42 秒') : '1 分 42 秒示範影片隨附於專案資料夾'}</div>
-<div>${link(site, cfg.site ? '開啟遊戲網站' : '開啟本機遊戲')}　${link(site + '#studio', '角色劇場')}</div>
-${film && cfg.site ? '' : '<small>本機展示稿，尚缺' + [!film ? 'YouTube 連結' : '', !cfg.site ? '公開網站連結' : ''].filter(Boolean).join('及') + '</small>'}
+<div>${link(site, cfg.site ? '開啟網頁遊戲' : '開啟本機遊戲')}　${link(site + '#studio', '角色劇場')}</div>
+${film && cfg.site ? '' : '<small>課程草稿，尚缺' + [!film ? 'YouTube 連結' : '', !cfg.site ? '公開網站連結' : ''].filter(Boolean).join('及') + '</small>'}
 </div></div><img src="art/cast.png" class="coverpic" alt="四人造型概念圖"></article>`)
 head(
   '配對之後，第一句可以說什麼？',
@@ -81,7 +81,7 @@ head(
   `<div class="two compare"><div><table><thead><tr><th>對象</th><th>對話實例</th></tr></thead><tbody>${intro.map((l) => '<tr><th>' + escape(l.name) + '</th><td>' + escape(l.change.messages.join('　')) + '</td></tr>').join('')}</tbody></table></div><div class="copy">${note('角色如何維持個性', '後端把人設與說話習慣交給 Qwen3，加入當下心情、熟悉程度和本局記憶，讓同一件事有不同回應。')}${note('同一句也可能接得不好', '若曦這次回「你先忙你的」，沒有直接接住疲累的情緒。短句自然與否，仍要放回上下文評估。')}</div></div>`,
 )
 head(
-  '一次推論，同時產生對白和動作',
+  '本機 AI 如何產生對白和動作？',
   '模型提供角色反應及行為標籤，伺服器檢查內容，再依固定規則計分。',
   '生成紀錄回放　第 3 組引導，測試輸入、模型原始對白及遊戲顯示結果',
   two(
@@ -152,6 +152,37 @@ head(
   '從 35 分開始，最多 12 回合或 10 分鐘作答時間，達到 80 分就通關。',
   '測試紀錄　四組預先設計的對話路線，分別使用本機推論與離線規則',
   `<div class="two compare"><div><table class="scores"><thead><tr><th>角色</th><th>本機 AI</th><th>回合</th><th>離線示範</th></tr></thead><tbody>${data.map((a, i) => '<tr><th>' + names[i] + '</th><td>' + a.report.score + ' 分</td><td>' + a.report.turn + '</td><td>' + [84, 81, 83, 85][i] + ' 分</td></tr>').join('')}</tbody></table><p class="comment">每人各取一局。分數說明一條可行的通關方式，無法估算一般玩家的通關率。</p></div><div class="copy">${note('動作與表情', '逐一重播 40 組反應。每組取樣 0.94 秒，記錄到 ' + span('frames') + ' 種姿勢與 ' + span('facialFrames') + ' 種臉部變化。')}${note('輸入與失敗情境', '測試 375 像素寬的手機版面、中文組字、重送、超時和模擬 API 限流。斷網開啟單一 HTML，也能完成規則示範。')}</div></div>`,
+)
+head(
+  '玩家說「你一直跳話題」，角色要怎麼回？',
+  '用改寫過的對話在手機版重播八回合，觀察角色有沒有記得上一句、聽懂提醒。',
+  '實測對照　390 × 844 視窗，左圖為舊版，右圖為公開網站修正後的聊天畫面',
+  `<div class="boundary"><div><span>原版</span>${image('dialogue-before/turn-8', '連續四次回覆同一句')}</div><div><span>修正版</span>${image('gh-dialogue/turn-8', '角色接回市集並回應玩家的提醒')}</div><div class="copy">${note('為什麼會跳題？', '舊版按順序挑選沒說過的興趣，市集才聊一半就跳到電影。第四回合還會固定插入休息情境。')}${note('先弄清楚對方的意思', '聽到「為什麼突然講電影」，回到原本的市集話題。「換聊電影」才會開啟新話題。玩家糾正誤解時，這輪內容分維持不變。')}${note('同一段對話再試一次', '原版最後四次回覆相同。新版本檢查過去已說的句子，八回合都沒有重複。')}</div></div>`,
+)
+head(
+  '從公開網址就能玩到結算',
+  '將網頁放到 GitHub Pages，另提供不用安裝、斷網也能開啟的遊戲及對話回放。',
+  '公開版本實測　GitHub Pages 首頁與下載中心，瀏覽器未登入',
+  two(
+    image('gh-class/home-1366', '正式網站遊戲首頁'),
+    space(
+      note(
+        '兩種使用情境',
+        '網頁與離線版都能使用情境規則。專案電腦另以本機 Qwen3 生成對話，模型的原始回覆可在實驗頁查閱。',
+      ),
+      note('如何確認同學能開？', '使用全新的瀏覽器工作階段，完成四人通關、重玩、八回合修正測試及檔案下載。'),
+      note(
+        '體驗及查核',
+        link(site, '遊戲首頁') +
+          '　' +
+          link(site + 'downloads.html', '下載中心') +
+          '<br>' +
+          link(site + 'Heartline-conversation.html', '72 筆對話實驗') +
+          '　' +
+          link('https://github.com/holeinlove/final_project', 'GitHub'),
+      ),
+    ),
+  ),
 )
 head(
   'AI 協作與設計取捨',

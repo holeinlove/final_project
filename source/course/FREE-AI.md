@@ -1,0 +1,44 @@
+# 心動頻率如何選擇免費 AI
+
+查核日期為 2026 年 12 月 16 日。這裡把「模型能不能把話接下去」、「學生能否免費使用」和「整班能不能同時試玩」分開檢查。模型與平台是兩件事，同一個模型在不同平台可能有不同額度、資料政策和延遲。
+
+## 實際遊戲
+
+在 [遊戲首頁](https://holeinlove.github.io/final_project/) 選「即時 AI 聊天」，確認裝置支援後再載入模型。選擇「規則練習」就能免下載模型。單一 HTML 的離線玩法只有規則練習。
+
+瀏覽器使用 [WebLLM 的 Chat Completions API](https://webllm.mlc.ai/docs/user/basic_usage.html) 執行量化版 [Qwen3.5 4B](https://huggingface.co/mlc-ai/Qwen3.5-4B-q4f16_1-MLC) 或 [Qwen3.5 2B](https://huggingface.co/mlc-ai/Qwen3.5-2B-q4f16_1-MLC)。選擇後才會從 Hugging Face 和 GitHub 讀取推論資源。這種方式不需要 API 金鑰、玩家帳號或推論費。聊天文字在玩家的瀏覽器處理。模型檔由瀏覽器自行快取，換裝置或清除網站資料可能要重新下載。
+
+- 4B 是這款遊戲的預設選項，首次約 2.4 GB。建議使用有 5 GB 可用顯示記憶體的電腦。
+- 2B 首次約 1.1 GB，適合想先試短對話的玩家。小模型容易混淆人物和物品，仍可能出現答非所問。
+- 兩者都需要支援 WebGPU 與 shader-f16 的瀏覽器、足夠空間和顯示記憶體。學校管控的電腦、手機或停用硬體加速的環境可能無法載入。開始下載前可查看檔案大小，載入中可隨時取消。
+- 遊戲保留本局的雙方發言，長訊息會節錄。針對已說過的家人、物品及寵物名字，會核對明確的話語和更正。重來後不帶入上一局的記憶。AI 生成表情與文字，程式驗證資料、套用動畫和計分。對話修正、界線保護與記憶校對有各自的來源標示。
+- 若推論失敗，會暫停計時、保留待送出的句子。玩家可重試一次或主動結束。遊戲不會將玩家的瀏覽器對話自動轉送到其他模型服務。
+
+## 雲端 API 比較
+
+以下各平台均須由開發者自行開通服務。免費額度可能調整，請以各平台主控台為準。未取得可用的免費金鑰前，這些平台只列為候選，玩家不用為了遊戲申請金鑰。
+
+| 路徑 | 適用情境 | 重要限制 |
+| --- | --- | --- |
+| [OpenRouter 固定 GLM-5.3 免費版](https://openrouter.ai/z-ai/glm-5.3:free) | 適合一對一測試接話、角色一致性及短句追問 | [未購買額度的免費變體上限](https://openrouter.ai/collections/free-models)為每分鐘 20 次、每天 50 次，失敗也計入。每天至多約 4 局完整 12 輪。避免使用會隨機換模型的 [Free Router](https://openrouter.ai/openrouter/free)。 |
+| [Z.ai GLM-4.7-Flash](https://docs.z.ai/guides/overview/pricing) | 輸入與輸出價格均列為免費，適合以零費用為首要條件的實驗 | [需申請 API 金鑰](https://docs.z.ai/guides/overview/quick-start)，仍受帳戶及平台限制。4.7-Flash、4.7-FlashX 和 5.3 是不同型號，不能借用其他型號的分數。 |
+| [Groq Qwen3.8-27B 或 GPT-OSS-120B](https://console.groq.com/docs/rate-limits) | 有後端可保護金鑰、單班小量試玩 | 文件免費方案各列每分鐘 10 次、每天 100 次、每分鐘 8,000 tokens、每天 200,000 tokens。實際先觸及的上限生效。純計次最多約 8 局。須確認所用組織為免費方案。[資料保留說明](https://console.groq.com/docs/your-data) |
+| [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/pricing) | Google AI Studio 已開放免費層的成人實驗 | [額度依專案而定](https://ai.google.dev/gemini-api/docs/rate-limits)。[服務條款](https://ai.google.dev/gemini-api/terms)對年齡與未付費服務的資料用途有限制，不宜輸入私人交友內容。 |
+| [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/) | 已有 Cloudflare Workers 免費方案與部署權限 | 每日免費 10,000 Neurons，實際輪數取決於模型和用量。需另外部署後端。 |
+
+第三方 [AI Roleplay Bench](https://airoleplaybench.com/) 中，Robustness 測試短答、離題後的延續與細節回憶，查核時 GLM-5.3 得 85.8、Gemma-4-31B-it 得 70.0、Qwen3.8-27B 得 66.7。該項目和本遊戲遇到的情境接近，但評測情境、提示詞與語言有差異。這些數字只用於排定試驗優先順序，無法作為台灣繁中實際遊戲的成績。另參考 [Arena 中文評測](https://arena.ai/leaderboard/chat/text/chinese) 和 [多輪聊天評測](https://arena.ai/leaderboard/chat/text/multi-turn)。
+
+## 可重現的測試
+
+測試用虛構玩家資料。先聊市集和價格，接著提到買了藍色圍巾要送妹妹，兩輪後詢問收禮人與禮物，再改聊坐過站。另一組測試先把小貓的名字從海鹽改成海苔，談完二手書店之後再追問。第三組模擬玩家指出跑題及對話重複。
+
+開發時 4B 有一次完整回答了收禮人、物品和顏色，2B 在相同情境將圍巾說成禮卡。這個反例促使我們補上來源核對及修正標示。角色的語氣、生成長度仍有隨機性，一次答對不保證下次都對。
+
+另以虛構句子試打了 [Pollinations 匿名模型](https://text.pollinations.ai/models)，取得模型無效及免費額度限制回應。[OVHcloud 公開文件](https://docs.ovhcloud.com/en/guides/public-cloud/ai-machine-learning/ai-endpoints-capabilities)列出每個 IP 每個模型每分鐘 2 次匿名請求，本次有一個模型回覆成功，但回傳年度剩餘額度為 0。這兩條路徑未用於公開遊戲。沒有拿玩家對話去測試這些服務。
+
+### 在測試電腦重跑
+
+1. 在 source 中安裝依賴，執行 `pnpm exec nuxt prepare`、`pnpm test`、`node scripts/web.mjs`。
+2. 以本機靜態網站提供 `.data/static`。例如在同目錄執行 `python -m http.server 4279 --bind 127.0.0.1 --directory .data/static`。
+3. 安裝 Chrome，執行 `node tests/web-ai.mjs`。會以獨立的測試瀏覽器設定檔載入 4B 模型，預設需要約 2.4 GB 流量。設定 TEST_DEVICE 為 small 可測試 2B。這兩個測試須依序執行。
+4. 原始碼中的 `tests/dialogue.test.ts` 測試分數、回合、對話順序、人物更正、記憶和錯誤處理，無須模型或金鑰。

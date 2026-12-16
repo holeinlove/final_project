@@ -22,14 +22,15 @@ function nonce() {
     '',
   )
 }
-export async function request<T>(payload: object): Promise<T> {
+type Inference = (s: State, text: string, elapsed: number) => Promise<State>
+export async function request<T>(payload: object, infer?: Inference): Promise<T> {
   const data = input.safeParse(payload)
   if (!data.success) throw new ApiIssue('請檢查資料，訊息限 1 到 300 字。', 400, 0)
   const b = data.data
   if (b.op === 'start') {
-    if (b.mode !== 'demo') throw new ApiIssue('離線版只有規則示範。', 400, 0)
+    if (b.mode !== 'demo' && !infer) throw new ApiIssue('離線版只有規則示範。', 400, 0)
     token = nonce()
-    state = initial(b.n, b.player, 'demo', b.options, nonce(), crypto.getRandomValues(new Uint32Array(1))[0])
+    state = initial(b.n, b.player, b.mode, b.options, nonce(), crypto.getRandomValues(new Uint32Array(1))[0])
     return reveal(state, token) as T
   }
   if (!state || b.token !== token) throw new ApiIssue('這一局已結束，請重新配對。', 410, 0)
@@ -41,7 +42,16 @@ export async function request<T>(payload: object): Promise<T> {
   }
   if (state.finish || state.logs.length + 1 !== b.turn || b.elapsed >= state.remaining)
     throw new ApiIssue('回合不符或時間已到，請結算本局。', 409, 0)
-  state = simulate(state, b.text, b.elapsed)
+  const current = state
+  const next =
+    current.mode === 'live' && infer
+      ? await infer(current, b.text, b.elapsed)
+      : current.mode === 'demo'
+        ? simulate(current, b.text, b.elapsed)
+        : null
+  if (!next) throw new ApiIssue('模型已卸載，請重新開局。', 410, 0)
+  if (state !== current || token !== b.token) throw new ApiIssue('這一局已結束，請重新配對。', 410, 0)
+  state = next
   token = nonce()
   return reveal(state, token) as T
 }

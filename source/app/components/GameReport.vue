@@ -176,6 +176,9 @@ function save() {
         <button class="between" :aria-expanded="open.includes(l.turn)" @click="toggle(l.turn)">
           <span class="turn-number">{{ String(l.turn).padStart(2, '0') }}</span>
           <strong>{{ l.tag }}</strong>
+          <small v-if="l.responseSource">
+            {{ l.responseSource === 'AI' ? 'AI 回覆' : '規則處理 · ' + l.responseSource }}
+          </small>
           <span class="points">{{ signed(l.delta) }} → {{ l.score }} 分</span>
           <ChevronDown :size="18" />
         </button>

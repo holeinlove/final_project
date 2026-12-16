@@ -43,7 +43,7 @@ async function check(n) {
     await page.goto(url, { waitUntil: 'load' })
     await page.locator('.cast-grid').waitFor()
     await page.evaluate(() => document.fonts.ready)
-    assert.equal(await page.getByTestId('live').count(), 0)
+    assert.equal(await page.getByTestId('live').count(), 1)
     assert.equal(await page.locator('.portrait-card').count(), 4)
     assert.ok(
       await page

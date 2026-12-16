@@ -64,6 +64,7 @@ export const tags: Record<Tag, string> = {
   BOUNDARY_VIOLATION: '忽略明確界線',
 }
 export type Output = {
+  responseSource?: Change['responseSource']
   messages: string[]
   alternate?: string
   emotion: Mood
@@ -224,6 +225,7 @@ export function advance(s: State, text: string, elapsed: number, o: Output): Sta
   ].filter(Boolean)
   const reason = o.reason + (info.length ? '（' + info.join('，') + '）' : '')
   const entry: Change = {
+    ...(o.responseSource ? { responseSource: o.responseSource } : {}),
     text,
     turn,
     score,
@@ -285,6 +287,7 @@ export function reveal(s: State, token: string): PublicState {
     reply: last
       ? {
           messages: last.messages,
+          ...(last.responseSource ? { responseSource: last.responseSource } : {}),
           emotion: last.emotion,
           intensity: last.intensity,
           gesture: last.gesture,
