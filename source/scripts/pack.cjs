@@ -1,0 +1,10 @@
+const { execFileSync } = require('node:child_process')
+const { readFileSync, mkdirSync, writeFileSync } = require('node:fs')
+const { createHash } = require('node:crypto')
+mkdirSync('release', { recursive: true })
+const name = 'release/heartline.tgz'
+execFileSync('tar', ['-czf', name, '-C', '.output', 'server', 'public'], { windowsHide: true })
+const data = readFileSync(name)
+const sha = createHash('sha256').update(data).digest('hex')
+writeFileSync(name + '.sha256', sha + '\n')
+console.log('Bundle:', data.length, 'bytes', sha)

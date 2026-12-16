@@ -1,0 +1,56 @@
+{
+  "name": "heartline-chat",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "typecheck": "nuxt typecheck",
+    "lint": "eslint app.vue app shared server tests scripts offline",
+    "verify": "node scripts/verify.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "bundle": "node scripts/pack.cjs",
+    "offline": "node scripts/standalone.mjs",
+    "test:offline": "tsx tests/offline.mjs",
+    "test:memory": "tsx tests/memory.mjs",
+    "test:prompt": "node scripts/qa-model.mjs",
+    "test:reactions": "node tests/reactions.mjs",
+    "traces": "node scripts/traces.mjs",
+    "report": "node scripts/course.mjs",
+    "test:edge": "node tests/edges.mjs",
+    "test:motion": "node tests/animation.mjs",
+    "test:ui": "node tests/browser.mjs",
+    "test:ai": "tsx tests/live.mjs",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito": "^5.2.0",
+    "lucide-vue-next": "^0.562.0",
+    "nuxt": "^3.20.0",
+    "opencc-js": "^1.0.5",
+    "vue": "^3.5.20",
+    "vue-router": "^4.5.1",
+    "zod": "^4.2.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@tailwindcss/vite": "^4.1.13",
+    "@types/node": "^22.18.10",
+    "@vitejs/plugin-vue": "6.1.1",
+    "eslint": "^9.39.1",
+    "eslint-plugin-vue": "^10.6.2",
+    "playwright": "^1.60.0",
+    "prettier": "^3.7.4",
+    "tailwindcss": "^4.1.13",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.52.0",
+    "vite": "7.3.8",
+    "vue-tsc": "^3.1.1"
+  }
+}

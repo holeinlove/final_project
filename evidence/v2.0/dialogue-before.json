@@ -1,0 +1,271 @@
+[
+  {
+    "n": 0,
+    "duplicateReplies": 1,
+    "exchange": [
+      {
+        "text": "你最近都玩什麼遊戲？",
+        "messages": [
+          "哈哈，這個我可以聊。",
+          "我最近卡在一隻魔物，下班還要上第二份班。"
+        ],
+        "tag": "交流興趣",
+        "emotion": "happy",
+        "delta": 4
+      },
+      {
+        "text": "那一關真的很難，我也卡了整晚",
+        "messages": [
+          "架上那排漫畫快滿了，只能開始疊第二層。"
+        ],
+        "tag": "分享生活",
+        "emotion": "happy",
+        "delta": 3
+      },
+      {
+        "text": "怎麼會突然聊到甜點？",
+        "messages": [
+          "嗯，我比較慢熟，打字也慢哈哈。",
+          "我比較喜歡可以慢慢探索的遊戲。"
+        ],
+        "tag": "延伸話題",
+        "emotion": "neutral",
+        "delta": 5
+      },
+      {
+        "text": "我們還是講打怪好了",
+        "messages": [
+          "今天加班有點累，想先休息一下。"
+        ],
+        "tag": "交流興趣",
+        "emotion": "sad",
+        "delta": 4
+      },
+      {
+        "text": "我比較喜歡自己練",
+        "messages": [
+          "嗯？沒跟上欸。"
+        ],
+        "tag": "簡短回應",
+        "emotion": "confused",
+        "delta": 0
+      },
+      {
+        "text": "你一直答非所問",
+        "messages": [
+          "嗯？沒跟上欸。"
+        ],
+        "tag": "簡短回應",
+        "emotion": "confused",
+        "delta": 0
+      }
+    ]
+  },
+  {
+    "n": 1,
+    "duplicateReplies": 0,
+    "exchange": [
+      {
+        "text": "你街拍最常去哪裡？",
+        "messages": [
+          "欸，這角度我喜歡。",
+          "我在大稻埕拍了一整捲，最喜歡的竟然是路口的影子。"
+        ],
+        "tag": "交流興趣",
+        "emotion": "happy",
+        "delta": 3
+      },
+      {
+        "text": "那邊的光線應該很好看，我也想拍拍看",
+        "messages": [
+          "我拍照常常是在記當下的心情。"
+        ],
+        "tag": "分享生活",
+        "emotion": "happy",
+        "delta": 3
+      },
+      {
+        "text": "為什麼突然講到電玩？",
+        "messages": [
+          "欸，我剛整理照片，差點忘記看手機。",
+          "有時候不排景點，反而比較記得旅程。"
+        ],
+        "tag": "延伸話題",
+        "emotion": "neutral",
+        "delta": 4
+      },
+      {
+        "text": "我是在問相機",
+        "messages": [
+          "今天跑了三個地方拍照，今晚只想待在家。"
+        ],
+        "tag": "交流興趣",
+        "emotion": "sad",
+        "delta": 4
+      },
+      {
+        "text": "你用哪一台？",
+        "messages": [
+          "欸，我剛整理照片，差點忘記看手機。",
+          "我喜歡聽著爵士，坐公車坐到沒去過的地方。"
+        ],
+        "tag": "延伸話題",
+        "emotion": "neutral",
+        "delta": 4
+      },
+      {
+        "text": "你剛剛都沒回答我",
+        "messages": [
+          "欸，怎麼說？"
+        ],
+        "tag": "簡短回應",
+        "emotion": "confused",
+        "delta": 0
+      }
+    ]
+  },
+  {
+    "n": 2,
+    "duplicateReplies": 1,
+    "exchange": [
+      {
+        "text": "妳怎麼會去逛市集找花呀？",
+        "messages": [
+          "你滿懂的嘛哈哈。",
+          "市集那束粉色的花，我可是繞了三圈才決定的。"
+        ],
+        "tag": "交流興趣",
+        "emotion": "happy",
+        "delta": 3
+      },
+      {
+        "text": "我每次也繞很多圈，太多攤都想買哈哈",
+        "messages": [
+          "上次看電影，片尾曲都播完了我還坐著。"
+        ],
+        "tag": "自然幽默",
+        "emotion": "happy",
+        "delta": 3
+      },
+      {
+        "text": "欸怎麼突然跳到電影了？",
+        "messages": [
+          "你滿懂的嘛哈哈。",
+          "我有一份甜點口袋名單，越吃越長哈哈。"
+        ],
+        "tag": "延伸話題",
+        "emotion": "happy",
+        "delta": 5
+      },
+      {
+        "text": "有點好笑，妳現在在忙什麼？",
+        "messages": [
+          "今天趕了好多貼文，好累喔，我想先休息。"
+        ],
+        "tag": "延伸話題",
+        "emotion": "sad",
+        "delta": 4
+      },
+      {
+        "text": "等等，妳剛才說的好像都接不起來",
+        "messages": [
+          "你滿懂的嘛哈哈。",
+          "穿搭最有趣的是可以看心情換風格。"
+        ],
+        "tag": "記得細節",
+        "emotion": "happy",
+        "delta": 4
+      },
+      {
+        "text": "你一直跳話題",
+        "messages": [
+          "蛤？我漏掉什麼了嗎？"
+        ],
+        "tag": "簡短回應",
+        "emotion": "confused",
+        "delta": 0
+      },
+      {
+        "text": "那我的問題呢",
+        "messages": [
+          "嗨嗨，今天有什麼好玩的？",
+          "拍照我超在意光線，色調對了才想發文。"
+        ],
+        "tag": "延伸話題",
+        "emotion": "neutral",
+        "delta": 4
+      },
+      {
+        "text": "妳又在重複",
+        "messages": [
+          "蛤？我漏掉什麼了嗎？"
+        ],
+        "tag": "簡短回應",
+        "emotion": "confused",
+        "delta": 0
+      }
+    ]
+  },
+  {
+    "n": 3,
+    "duplicateReplies": 1,
+    "exchange": [
+      {
+        "text": "你上次去哪裡看海？",
+        "messages": [
+          "這樣也不錯啊。",
+          "上次在北海岸等夕陽，風大到相機都快拿不穩。"
+        ],
+        "tag": "交流興趣",
+        "emotion": "happy",
+        "delta": 3
+      },
+      {
+        "text": "我也常常一坐就是一個下午",
+        "messages": [
+          "我有時候散步會把通知關掉，安靜一下。"
+        ],
+        "tag": "分享生活",
+        "emotion": "happy",
+        "delta": 4
+      },
+      {
+        "text": "為什麼跳到蛋糕？",
+        "messages": [
+          "嗨，我剛好坐下來喝杯咖啡。",
+          "我喜歡分開去做各自的事，晚點再交換今天的故事。"
+        ],
+        "tag": "延伸話題",
+        "emotion": "neutral",
+        "delta": 4
+      },
+      {
+        "text": "那天夕陽什麼顏色？",
+        "messages": [
+          "今天工作有點累，想自己安靜休息一下。"
+        ],
+        "tag": "延伸話題",
+        "emotion": "sad",
+        "delta": 5
+      },
+      {
+        "text": "你會常去嗎",
+        "messages": [
+          "一下子問好多喔，換你分享一點自己的事吧？"
+        ],
+        "tag": "連續追問",
+        "emotion": "annoyed",
+        "delta": -3
+      },
+      {
+        "text": "你怎麼一直換話題",
+        "messages": [
+          "一下子問好多喔，換你分享一點自己的事吧？"
+        ],
+        "tag": "連續追問",
+        "emotion": "annoyed",
+        "delta": -3
+      }
+    ]
+  }
+]

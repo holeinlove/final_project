@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下載中心｜Heartline 心動頻率</title>
+<link rel="icon" href="assets/heart.svg">
+<style>
+@font-face{font-family:Game;src:url(assets/game.woff2);font-display:swap}
+:root{--ink:#33263d;--ruby:#ab2a48;--line:#e9dcd9;--muted:#6e5665;--paper:#fffbf6}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.7 Game,"Microsoft JhengHei",system-ui,sans-serif}
+header,main,footer{width:min(1110px,90%);margin:auto}
+header,footer,.actions,.brand,.download,nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+header,footer{justify-content:space-between;min-height:86px;border-bottom:1px solid var(--line)}
+.brand{gap:9px;font:900 26px/1 Arial,sans-serif;letter-spacing:-1px;color:var(--ink)}
+.brand img{width:36px}
+a{color:var(--ruby);font-weight:700;text-decoration:none;text-underline-offset:4px}
+a:hover{text-decoration:underline}a:focus-visible{outline:3px solid #326d97;outline-offset:4px;border-radius:4px}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:1.8rem;align-items:center;margin:44px auto 40px}
+.hero img{width:100%;border-radius:24px;display:block}
+.eyebrow{font-size:14px;letter-spacing:1.5px;color:var(--ruby)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(35px,4.1vw,55px);line-height:1.35;margin:12px 0}
+h2{font-size:26px}h3{font-size:21px}
+p,.hint{color:var(--muted)}
+.hero p{max-width:450px;line-height:1.8}
+.actions{gap:18px;margin-top:19px}
+.primary{display:inline-flex;align-items:center;justify-content:center;min-height:49px;padding:9px 26px;border-radius:30px;background:#c23453;color:white;box-shadow:0 3px 0 #8e223b}
+.download{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto);border-top:1px solid var(--line);padding:23px 0;gap:30px}
+.download div:first-child p{max-width:650px;margin-top:4px}
+.download .actions{margin:0;justify-content:flex-end}
+.save{display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:9px 17px;border-radius:25px;border:1px solid #dfb7b8;background:#fff;min-height:45px;font-size:15px}
+.save svg{width:18px;height:18px}
+.sheet{background:white;border:1px solid var(--line);box-shadow:0 12px 34px #8457350a;padding:0 32px;border-radius:25px;margin:14px 0 28px}
+.download:first-child{border:0}
+.hint{font-size:15px;margin-bottom:35px}
+footer{border-top:1px solid var(--line);border-bottom:none;font-size:14px;color:var(--muted);padding:20px 0}
+@media(max-width:760px){header{gap:8px;padding:14px 0;min-height:0}.brand{font-size:21px}.brand img{width:30px}nav{gap:15px;font-size:14px}.hero{grid-template-columns:1fr;margin:24px 0;gap:22px}.hero img{max-height:240px;object-fit:cover;object-position:center top}.download{grid-template-columns:1fr;gap:12px;padding:19px 0}.download .actions{justify-content:start}.sheet{padding:0 18px}h2{font-size:23px}h3{font-size:19px}.actions{gap:14px}footer{gap:8px}.save{font-size:14px;padding:7px 13px}}
+</style></head>
+<body>
+<header><a href="index.html" class="brand"><img src="assets/heart.svg" alt="">Heartline</a><nav><a href="index.html#studio">角色劇場</a><a href="https://github.com/holeinlove/final_project">GitHub</a></nav></header>
+<main>
+<section class="hero"><div><div class="eyebrow">心動頻率　/　期末專案</div><h1>遊戲下載中心</h1>
+<p>從一則生活動態聊起。試試用十二回合認識一個人，再從逐句回顧找出下次想換個說法的地方。</p>
+<div class="actions"><a href="index.html" class="primary">開始遊戲</a><a href="Heartline-portable.zip" download>下載完整離線包</a></div></div>
+<img src="assets/cast.png" alt="四位角色的原創設計，由左到右為陳宇哲、林子翔、許芷晴與沈若曦"></section>
+<h2>遊玩與課程資料</h2>
+<div class="sheet">
+<article class="download"><div><h3>單檔遊戲</h3><p>存到電腦後，直接用瀏覽器開啟 HTML。規則模式不需網路、帳號或金鑰，保留四位角色、四十組動畫、計分和重玩。</p></div><div class="actions"><a href="index.html">線上遊玩</a><a class="save" download href="Heartline.html">下載 HTML</a></div></article>
+<article class="download"><div><h3>對話紀錄與模型實驗</h3><p>對照 72 筆本機 Qwen3 測試，查看提示詞、生成內容和遊戲採用的對白。附上角色圖及修正過程，可離線閱讀。</p></div><div class="actions"><a href="Heartline-conversation.html">線上閱讀</a><a class="save" href="Heartline-conversation.html" download>下載對話</a></div></article>
+<article class="download"><div><h3>完整離線包</h3><p>含單檔遊戲、對話回放、原始規格、修正紀錄、測試截圖和操作說明。下載後先解壓縮，再開啟 index.html。</p></div><div class="actions"><a href="PORTABLE-README.md">使用說明</a><a class="save" download href="Heartline-portable.zip">下載 ZIP</a></div></article>
+<article class="download"><div><h3>規格書與驗收紀錄</h3><p>查看遊戲設定、角色設計、計分原則及開發取捨。比較修改前後的市集對話，看看角色怎麼接回原題。</p></div><div class="actions"><a href="ITERATION-AND-ACCEPTANCE.md">修正紀錄</a><a class="save" download href="Heartline-spec.md">下載規格書</a></div></article>
+<!-- extras -->
+</div>
+<p class="hint">如果手機內建瀏覽器無法下載，請使用系統瀏覽器開啟。網頁及離線練習的角色依情境規則回覆。完整的本機 AI 版需另外安裝 Qwen3 模型，請見 <a href="https://github.com/holeinlove/final_project#readme">GitHub 說明</a>。</p>
+</main>
+<footer><span>Heartline 心動頻率　·　v2.0</span><span>四位角色皆為虛構成年人，請使用虛構資料練習。</span></footer>
+</body></html>

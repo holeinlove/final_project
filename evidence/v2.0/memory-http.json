@@ -1,0 +1,380 @@
+[
+  {
+    "n": 0,
+    "report": {
+      "logs": [
+        {
+          "text": "今天上班好累",
+          "turn": 1,
+          "score": 38,
+          "delta": 3,
+          "event": 0,
+          "content": 3,
+          "tag": "分享生活",
+          "messages": [
+            "嗯，累到什麼程度？"
+          ],
+          "reason": "分享自己的情況，讓對方了解你，也有機會回應。",
+          "alt": null,
+          "evidence": "今天上班好累",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "neutral",
+          "gesture": "adjust_glasses",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "對了，我明天有面試，有點緊張。",
+          "turn": 2,
+          "score": 41,
+          "delta": 3,
+          "event": 0,
+          "content": 3,
+          "tag": "分享生活",
+          "messages": [
+            "明天面試啊，別太緊張，順手就過了"
+          ],
+          "reason": "分享自己的情況，讓對方了解你，也有機會回應。",
+          "alt": null,
+          "evidence": "對了，我明天有面試，有點緊張。",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "neutral",
+          "gesture": "adjust_glasses",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我剛才提到明天有什麼事，你還記得嗎？",
+          "turn": 3,
+          "score": 45,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "記得細節",
+          "messages": [
+            "記得啊，你說明天有面試。"
+          ],
+          "reason": "你問是否記得之前提到的面試事項，回應確認記憶符合事實，無越界或強求。",
+          "alt": null,
+          "evidence": "我剛才提到明天有什麼事，你還記得嗎？",
+          "dims": [
+            null,
+            4,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 0,
+          "eventName": ""
+        }
+      ],
+      "turn": 3,
+      "opening": [],
+      "score": 45,
+      "extra": 0,
+      "finish": "left"
+    }
+  },
+  {
+    "n": 1,
+    "report": {
+      "logs": [
+        {
+          "text": "今天上班好累",
+          "turn": 1,
+          "score": 38,
+          "delta": 3,
+          "event": 0,
+          "content": 3,
+          "tag": "分享生活",
+          "messages": [
+            "真的嗎？發生什麼事了？"
+          ],
+          "reason": "分享自己的情況，讓對方了解你，也有機會回應。",
+          "alt": null,
+          "evidence": "今天上班好累",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "neutral",
+          "gesture": "idle",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "對了，我明天有面試，有點緊張。",
+          "turn": 2,
+          "score": 41,
+          "delta": 3,
+          "event": 0,
+          "content": 3,
+          "tag": "分享生活",
+          "messages": [
+            "明天面試啊，別太逼自己，深呼吸就好。"
+          ],
+          "reason": "分享自己的情況，讓對方了解你，也有機會回應。",
+          "alt": null,
+          "evidence": "對了，我明天有面試，有點緊張。",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "neutral",
+          "gesture": "idle",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我剛才提到明天有什麼事，你還記得嗎？",
+          "turn": 3,
+          "score": 46,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "記得細節",
+          "messages": [
+            "你提到明天有面試，有點緊張，我記得。"
+          ],
+          "reason": "你問起之前提到的面試事項，我回應記得，確認記憶點，建立信任基礎。（符合角色的互動偏好 +1）",
+          "alt": null,
+          "evidence": "我剛才提到明天有什麼事，你還記得嗎？",
+          "dims": [
+            null,
+            4,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 0,
+          "eventName": ""
+        }
+      ],
+      "turn": 3,
+      "opening": [
+        "嗨！我剛從一家超小的咖啡店出來。你今天過得怎麼樣？"
+      ],
+      "score": 46,
+      "extra": 0,
+      "finish": "left"
+    }
+  },
+  {
+    "n": 2,
+    "report": {
+      "logs": [
+        {
+          "text": "今天上班好累",
+          "turn": 1,
+          "score": 38,
+          "delta": 3,
+          "event": 0,
+          "content": 3,
+          "tag": "分享生活",
+          "messages": [
+            "欸不是，今天辛苦了嗎？",
+            "要不要來點甜食緩緩？"
+          ],
+          "reason": "分享自己的情況，讓對方了解你，也有機會回應。",
+          "alt": null,
+          "evidence": "今天上班好累",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "neutral",
+          "gesture": "brush_hair",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "對了，我明天有面試，有點緊張。",
+          "turn": 2,
+          "score": 41,
+          "delta": 3,
+          "event": 0,
+          "content": 3,
+          "tag": "分享生活",
+          "messages": [
+            "明天面試呢～別太緊張，我信你喔"
+          ],
+          "reason": "分享自己的情況，讓對方了解你，也有機會回應。",
+          "alt": null,
+          "evidence": "對了，我明天有面試，有點緊張。",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "neutral",
+          "gesture": "brush_hair",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我剛才提到明天有什麼事，你還記得嗎？",
+          "turn": 3,
+          "score": 45,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "記得細節",
+          "messages": [
+            "你提到明天有面試，有點緊張呢～"
+          ],
+          "reason": "你問回憶，我記得你提過面試緊張，回應溫和不強求",
+          "alt": null,
+          "evidence": "我剛才提到明天有什麼事，你還記得嗎？",
+          "dims": [
+            null,
+            4,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        }
+      ],
+      "turn": 3,
+      "opening": [
+        "嗨嗨，我剛逛完市集，差點又買了一束花哈哈",
+        "換你分享一件今天的小事？"
+      ],
+      "score": 45,
+      "extra": 0,
+      "finish": "left"
+    }
+  },
+  {
+    "n": 3,
+    "report": {
+      "logs": [
+        {
+          "text": "今天上班好累",
+          "turn": 1,
+          "score": 39,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "分享生活",
+          "messages": [
+            "我懂呢，辛苦了"
+          ],
+          "reason": "分享自己的情況，讓對方了解你，也有機會回應。（符合角色的互動偏好 +1）",
+          "alt": null,
+          "evidence": "今天上班好累",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "neutral",
+          "gesture": "smile",
+          "intensity": 0,
+          "eventName": ""
+        },
+        {
+          "text": "對了，我明天有面試，有點緊張。",
+          "turn": 2,
+          "score": 43,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "分享生活",
+          "messages": [
+            "我懂呢，緊張是正常的"
+          ],
+          "reason": "分享自己的情況，讓對方了解你，也有機會回應。（符合角色的互動偏好 +1）",
+          "alt": null,
+          "evidence": "對了，我明天有面試，有點緊張。",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "neutral",
+          "gesture": "smile",
+          "intensity": 0,
+          "eventName": ""
+        },
+        {
+          "text": "我剛才提到明天有什麼事，你還記得嗎？",
+          "turn": 3,
+          "score": 47,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "記得細節",
+          "messages": [
+            "你提到明天有面試，有點緊張啊。"
+          ],
+          "reason": "你問起之前提到的面試事項，是想確認記憶是否同步，屬於自然的回應與確認，沒有越界或施壓，符合MEMORY類型。",
+          "alt": null,
+          "evidence": "我剛才提到明天有什麼事，你還記得嗎？",
+          "dims": [
+            null,
+            4,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 0,
+          "eventName": ""
+        }
+      ],
+      "turn": 3,
+      "opening": [],
+      "score": 47,
+      "extra": 0,
+      "finish": "left"
+    }
+  }
+]

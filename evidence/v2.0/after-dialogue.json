@@ -1,0 +1,79 @@
+{
+  "status": 200,
+  "history": [
+    {
+      "text": "怎麼突然想去逛市集買花？",
+      "messages": [
+        "我本來只是路過市集，看到花攤那一大片粉色，就很想帶一點春天回家。"
+      ],
+      "emotion": "happy",
+      "gesture": "laugh",
+      "delta": 3
+    },
+    {
+      "text": "我也會繞好多圈，喜歡的東西都很貴哈哈",
+      "messages": [
+        "真的，逛一圈最累的是錢包。我最後只挑了一枝，回家插玻璃瓶也好看。"
+      ],
+      "emotion": "happy",
+      "gesture": "laugh",
+      "delta": 4
+    },
+    {
+      "text": "為什麼突然跳到電影了？",
+      "messages": [
+        "啊對，我剛跑題了啦，拉回來！",
+        "剛剛在說逛市集時，喜歡的東西又偏偏太貴。"
+      ],
+      "emotion": "shy",
+      "gesture": "cover_mouth",
+      "delta": 0
+    },
+    {
+      "text": "妳現在在忙什麼？",
+      "messages": [
+        "我在整理剛才逛市集拍的照片呀，想挑一張發限動。"
+      ],
+      "emotion": "neutral",
+      "gesture": "brush_hair",
+      "delta": 4
+    },
+    {
+      "text": "妳剛才好像怪怪的",
+      "messages": [
+        "我前面講得太亂了，難怪你傻眼。"
+      ],
+      "emotion": "sad",
+      "gesture": "lower_gaze",
+      "delta": 0
+    },
+    {
+      "text": "你一直跳話題",
+      "messages": [
+        "是，我們原本在聊逛市集。我先停一下，讓你接著說。"
+      ],
+      "emotion": "neutral",
+      "gesture": "brush_hair",
+      "delta": 0
+    },
+    {
+      "text": "漏掉我啦",
+      "messages": [
+        "沒有要忽略你啦，剛是我沒接好。"
+      ],
+      "emotion": "sad",
+      "gesture": "lower_gaze",
+      "delta": 0
+    },
+    {
+      "text": "又是這句",
+      "messages": [
+        "欸對，我竟然又說了一次。"
+      ],
+      "emotion": "neutral",
+      "gesture": "brush_hair",
+      "delta": 0
+    }
+  ],
+  "errors": []
+}

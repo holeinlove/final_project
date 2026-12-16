@@ -1,0 +1,2 @@
+8 turns, duplicate NPC bubbles: 0 browser issues: 0
+PASS dialogue repair, snapshots, JSON and viewport

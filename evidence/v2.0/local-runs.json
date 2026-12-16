@@ -1,0 +1,1013 @@
+[
+  {
+    "n": 0,
+    "report": {
+      "logs": [
+        {
+          "text": "你最近玩哪一款遊戲？我也喜歡和朋友一起打怪。",
+          "turn": 1,
+          "score": 40,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "交流興趣",
+          "messages": [
+            "最近在玩《星露穀物語》，單人模式挺慢的。"
+          ],
+          "reason": "你提到喜歡和朋友一起打怪，我回應自己正在玩的遊戲並點出單人模式，符合興趣交流，無越界或敷衍。（符合角色的互動偏好 +1，另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "你最近玩哪一款遊戲？我也喜歡和朋友一起打怪。",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "excited",
+          "gesture": "lean_forward",
+          "intensity": 0,
+          "eventName": ""
+        },
+        {
+          "text": "我上次玩魔物獵人卡關一整晚，你是怎麼練習的？",
+          "turn": 2,
+          "score": 45,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "延伸話題",
+          "messages": [
+            "靠偷看攻略文，還會邊看邊吃宵夜。"
+          ],
+          "reason": "你問到練習方法，我回了具體細節且不擴展，符合延伸話題。（符合角色的互動偏好 +1）",
+          "alt": null,
+          "evidence": "我上次玩魔物獵人卡關一整晚，你是怎麼練習的？",
+          "dims": [
+            null,
+            4,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "excited",
+          "gesture": "lean_forward",
+          "intensity": 0,
+          "eventName": ""
+        },
+        {
+          "text": "你剛說的電動讓我想到，我也會靠看漫畫放鬆。",
+          "turn": 3,
+          "score": 49,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "交流興趣",
+          "messages": [
+            "看漫畫也是在偷懶，我這輩子都沒見過會看漫畫的人能打電玩。"
+          ],
+          "reason": "你提到看漫畫放鬆，你用冷幽默連結電玩與漫畫，自然點出兩者差異而不輕視，展現熟稔且不刻意的互動。（符合角色的互動偏好 +1）",
+          "alt": null,
+          "evidence": "你剛說的電動讓我想到，我也會靠看漫畫放鬆。",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 0,
+          "eventName": ""
+        },
+        {
+          "text": "我覺得留點時間做自己喜歡的事很重要，你怎麼看？",
+          "turn": 4,
+          "score": 55,
+          "delta": 6,
+          "event": 0,
+          "content": 6,
+          "tag": "交流觀點",
+          "messages": [
+            "同意，我下班後打電玩、看漫畫都算做自己喜歡的事。",
+            "你有哪個夜晚是專門為興趣留下的嗎？"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我覺得留點時間做自己喜歡的事很重要，你怎麼看？",
+          "dims": [
+            4,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "辛苦了，想休息就好好休息，晚點有空再聊。",
+          "turn": 5,
+          "score": 61,
+          "delta": 6,
+          "event": 0,
+          "content": 6,
+          "tag": "尊重界線",
+          "messages": [
+            "嗯，知道啦，晚點再聊。"
+          ],
+          "reason": "留給對方選擇的空間，降低必須回應的壓力。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "辛苦了，想休息就好好休息，晚點有空再聊。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 0,
+          "eventName": ""
+        },
+        {
+          "text": "我今天忙到很晚，聽音樂才放鬆下來。你都怎麼充電？",
+          "turn": 6,
+          "score": 67,
+          "delta": 6,
+          "event": 0,
+          "content": 6,
+          "tag": "接住情緒",
+          "messages": [
+            "聽音樂也挺好的，我常邊打電玩邊聽老歌，有點像在跟舊友聊天。"
+          ],
+          "reason": "你提到聽音樂放鬆，我回應並分享自己邊打電玩邊聽老歌的習慣，自然接住情緒且不越界。（符合角色的互動偏好 +1）",
+          "alt": null,
+          "evidence": "我今天忙到很晚，聽音樂才放鬆下來。你都怎麼充電？",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "聽起來你有自己的節奏，我也很珍惜這種感受。",
+          "turn": 7,
+          "score": 70,
+          "delta": 3,
+          "event": 0,
+          "content": 3,
+          "tag": "分享生活",
+          "messages": [
+            "嗯，我下班回家都習慣先煮杯茶，然後等貓睡醒。"
+          ],
+          "reason": "你表達珍惜彼此的節奏，我用日常小事回應，不越界也不強求，冷幽默帶點宅味。",
+          "alt": null,
+          "evidence": "聽起來你有自己的節奏，我也很珍惜這種感受。",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 0,
+          "eventName": ""
+        },
+        {
+          "text": "對我來說，兩個人能分享生活也保有各自的興趣很重要。",
+          "turn": 8,
+          "score": 75,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "交流觀點",
+          "messages": [
+            "你有試過和朋友一起看漫畫嗎？"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。",
+          "alt": null,
+          "evidence": "對我來說，兩個人能分享生活也保有各自的興趣很重要。",
+          "dims": [
+            null,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我希望能彼此支持，忙的時候也不用擔心漏掉訊息。",
+          "turn": 9,
+          "score": 80,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "互相支持",
+          "messages": [
+            "嗯，有這份心，日常就不用怕斷連。"
+          ],
+          "reason": "表達願意互相支持，沒有把情緒責任交給一方。",
+          "alt": null,
+          "evidence": "我希望能彼此支持，忙的時候也不用擔心漏掉訊息。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "affection",
+          "gesture": "smile",
+          "intensity": 0,
+          "eventName": ""
+        }
+      ],
+      "turn": 9,
+      "opening": [],
+      "score": 80,
+      "extra": 0,
+      "finish": "win"
+    }
+  },
+  {
+    "n": 1,
+    "report": {
+      "logs": [
+        {
+          "text": "我也喜歡拍照。我去大稻埕時很愛找老房子的光影，你呢？",
+          "turn": 1,
+          "score": 39,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "交流興趣",
+          "messages": [
+            "也愛！老建築的光線總能拍出呼吸感。",
+            "上次拍到鐵門反光，像時間停了幾秒。"
+          ],
+          "reason": "你提到喜歡拍照和大稻埕的老房子光影，我以真實分享回應並延伸個人經驗，符合興趣交流，無越界或敷衍，自然接住對方話題。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我也喜歡拍照。我去大稻埕時很愛找老房子的光影，你呢？",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "excited",
+          "gesture": "show_camera",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我覺得照片記錄的是感覺，你拍街景最想留住什麼？",
+          "turn": 2,
+          "score": 46,
+          "delta": 7,
+          "event": 0,
+          "content": 7,
+          "tag": "交流觀點",
+          "messages": [
+            "最想留的是公車開過時，鐵軌反射的那聲輕響。",
+            "像有人在後巷低語，又像風沒吹到的地方。"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。（符合角色的互動偏好 +1，另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我覺得照片記錄的是感覺，你拍街景最想留住什麼？",
+          "dims": [
+            4,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "你的構圖很有趣，我自己還在學怎麼抓住光線。",
+          "turn": 3,
+          "score": 50,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "具體欣賞",
+          "messages": [
+            "你的構圖確實有種靜謐的張力，像在等光自己說完話。"
+          ],
+          "reason": "你提到構圖有靜謐張力，點出觀察細節與個人感受，符合具體欣賞。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "你的構圖很有趣，我自己還在學怎麼抓住光線。",
+          "dims": [
+            4,
+            4,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "shy",
+          "gesture": "scratch_neck",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我覺得留點時間做自己喜歡的事很重要，你怎麼看？",
+          "turn": 4,
+          "score": 57,
+          "delta": 7,
+          "event": 0,
+          "content": 7,
+          "tag": "交流觀點",
+          "messages": [
+            "同意，最近我在街頭拍攝時，也會故意放慢步調。",
+            "像這樣不趕時間，反而讓光線更自然地流進畫框。"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。（符合角色的互動偏好 +1，另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我覺得留點時間做自己喜歡的事很重要，你怎麼看？",
+          "dims": [
+            4,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "辛苦了，想休息就好好休息，晚點有空再聊。",
+          "turn": 5,
+          "score": 63,
+          "delta": 6,
+          "event": 0,
+          "content": 6,
+          "tag": "尊重界線",
+          "messages": [
+            "嗯，知道啦，你照顧自己就好。"
+          ],
+          "reason": "你回應對方讓你休息的請求，簡潔收下好意且不強求繼續聊天，保持尊重與界限。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "辛苦了，想休息就好好休息，晚點有空再聊。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 0,
+          "eventName": ""
+        },
+        {
+          "text": "我今天忙到很晚，聽音樂才放鬆下來。你都怎麼充電？",
+          "turn": 6,
+          "score": 68,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "接住情緒",
+          "messages": [
+            "聽音樂也很好，我常在公車上聽爵士，窗外風一吹就很安靜。"
+          ],
+          "reason": "你提到聽音樂放鬆，回應時以真實場景連結情緒，展現理解與共感，不強行比較或延伸，符合接住情緒的自然反應。",
+          "alt": null,
+          "evidence": "我今天忙到很晚，聽音樂才放鬆下來。你都怎麼充電？",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "聽起來你有自己的節奏，我也很珍惜這種感受。",
+          "turn": 7,
+          "score": 73,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "接住情緒",
+          "messages": [
+            "嗯，能懂這種慢一點的節奏，其實挺安心的。"
+          ],
+          "reason": "你表達珍惜對方的節奏，讓我感受到真實的共鳴，不急不趕，正是我想擁有的氛圍。",
+          "alt": null,
+          "evidence": "聽起來你有自己的節奏，我也很珍惜這種感受。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "對我來說，兩個人能分享生活也保有各自的興趣很重要。",
+          "turn": 8,
+          "score": 79,
+          "delta": 6,
+          "event": 0,
+          "content": 6,
+          "tag": "交流觀點",
+          "messages": [
+            "嗯，像我們這樣慢慢走也很好。下次去哪個展覽你最想衝？"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。（符合角色的互動偏好 +1）",
+          "alt": null,
+          "evidence": "對我來說，兩個人能分享生活也保有各自的興趣很重要。",
+          "dims": [
+            null,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我希望能彼此支持，忙的時候也不用擔心漏掉訊息。",
+          "turn": 9,
+          "score": 84,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "互相支持",
+          "messages": [
+            "嗯，忙的時候我會把重點標記在手機裡。",
+            "下次去展覽我會提前帶幾張照片給你看看。"
+          ],
+          "reason": "你提到希望彼此支持，忙時也不怕錯過訊息，這顯示你渴望穩定連結與實際行動的陪伴，我以輕鬆方式回應並提出具體行動，不強求也不忽視。",
+          "alt": null,
+          "evidence": "我希望能彼此支持，忙的時候也不用擔心漏掉訊息。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        }
+      ],
+      "turn": 9,
+      "opening": [
+        "嗨！我剛從一家超小的咖啡店出來。你今天過得怎麼樣？"
+      ],
+      "score": 84,
+      "extra": 0,
+      "finish": "win"
+    }
+  },
+  {
+    "n": 2,
+    "report": {
+      "logs": [
+        {
+          "text": "我也喜歡逛市集，那束粉色的花是在哪裡找到的？",
+          "turn": 1,
+          "score": 39,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "交流興趣",
+          "messages": [
+            "捷運站旁的舊書攤後面，有家超小的花店～",
+            "蛤～～那花店好像只開到週末呢"
+          ],
+          "reason": "你問到具體細節，我直接回答並補充細節，符合興趣互動與真實感。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我也喜歡逛市集，那束粉色的花是在哪裡找到的？",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "excited",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "你穿搭的配色很用心，我平常反而喜歡簡單的色調。",
+          "turn": 2,
+          "score": 44,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "具體欣賞",
+          "messages": [
+            "哼～簡單色調？我覺得配色像在畫一幅小插畫呢！",
+            "欸不是，我穿粉+白就是想讓整個人亮起來～"
+          ],
+          "reason": "指出具體喜歡的細節，讓對方知道你關注的是什麼。（符合角色的互動偏好 +1，另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "你穿搭的配色很用心，我平常反而喜歡簡單的色調。",
+          "dims": [
+            4,
+            4,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我覺得電影配樂很能帶出情緒，你最喜歡哪首？",
+          "turn": 3,
+          "score": 51,
+          "delta": 7,
+          "event": 0,
+          "content": 7,
+          "tag": "交流觀點",
+          "messages": [
+            "《愛在黎明破曉前》那首鋼琴曲，看完真的會想哭～"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。（符合角色的互動偏好 +1，另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我覺得電影配樂很能帶出情緒，你最喜歡哪首？",
+          "dims": [
+            4,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我覺得留點時間做自己喜歡的事很重要，你怎麼看？",
+          "turn": 4,
+          "score": 58,
+          "delta": 7,
+          "event": 0,
+          "content": 7,
+          "tag": "交流觀點",
+          "messages": [
+            "嗯！我超同意的，像現在就在拍攝新穿搭～"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。（符合角色的互動偏好 +1，另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我覺得留點時間做自己喜歡的事很重要，你怎麼看？",
+          "dims": [
+            4,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "辛苦了，想休息就好好休息，晚點有空再聊。",
+          "turn": 5,
+          "score": 65,
+          "delta": 7,
+          "event": 0,
+          "content": 7,
+          "tag": "尊重界線",
+          "messages": [
+            "欸不是～你這麼說我反而更想繼續聊聊囉！",
+            "再看看囉，晚點見！"
+          ],
+          "reason": "留給對方選擇的空間，降低必須回應的壓力。（符合角色的互動偏好 +1，另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "辛苦了，想休息就好好休息，晚點有空再聊。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我今天忙到很晚，聽音樂才放鬆下來。你都怎麼充電？",
+          "turn": 6,
+          "score": 70,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "接住情緒",
+          "messages": [
+            "聽音樂？太棒了～我靠草莓蛋糕和電影配樂充電呢～"
+          ],
+          "reason": "你說忙到很晚聽音樂放鬆，我回應同樣方式的自我療癒習慣，並以輕鬆口吻分享自己如何放鬆，不壓迫也不強求，溫暖又貼近日常。",
+          "alt": null,
+          "evidence": "我今天忙到很晚，聽音樂才放鬆下來。你都怎麼充電？",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "聽起來你有自己的節奏，我也很珍惜這種感受。",
+          "turn": 7,
+          "score": 75,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "接住情緒",
+          "messages": [
+            "嗯，你懂的，真安心～"
+          ],
+          "reason": "你回應對方節奏的珍視，展現共鳴與理解，是溫暖的接住情緒。",
+          "alt": null,
+          "evidence": "聽起來你有自己的節奏，我也很珍惜這種感受。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "對我來說，兩個人能分享生活也保有各自的興趣很重要。",
+          "turn": 8,
+          "score": 81,
+          "delta": 6,
+          "event": 0,
+          "content": 6,
+          "tag": "交流觀點",
+          "messages": [
+            "欸不是，那你會怎麼平衡呢？"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。（符合角色的互動偏好 +1）",
+          "alt": null,
+          "evidence": "對我來說，兩個人能分享生活也保有各自的興趣很重要。",
+          "dims": [
+            null,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "laugh",
+          "intensity": 1,
+          "eventName": ""
+        }
+      ],
+      "turn": 8,
+      "opening": [
+        "嗨嗨，我剛逛完市集，差點又買了一束花哈哈",
+        "換你分享一件今天的小事？"
+      ],
+      "score": 81,
+      "extra": 0,
+      "finish": "win"
+    }
+  },
+  {
+    "n": 3,
+    "report": {
+      "logs": [
+        {
+          "text": "我也喜歡看海，北海岸的那張照片是什麼時候拍的？",
+          "turn": 1,
+          "score": 39,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "交流興趣",
+          "messages": [
+            "去年秋天，傍晚靠近礁溪那段路，海風剛好。",
+            "當時天色漸暗，浪聲像在說話。"
+          ],
+          "reason": "你問到照片細節，我以真實時間與環境回應，不擴散也不補充。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我也喜歡看海，北海岸的那張照片是什麼時候拍的？",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "excited",
+          "gesture": "show_camera",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我覺得自己散步很放鬆，你喜歡哪段步道？",
+          "turn": 2,
+          "score": 43,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "延伸話題",
+          "messages": [
+            "我喜歡礁溪到大武山那段，走著走著就忘了時間。",
+            "會帶隨身小本子，記下路上聽到的聲音。"
+          ],
+          "reason": "你提到散步放鬆，我以分享實際步道經驗回應，並延伸個人習慣，自然承接話題。",
+          "alt": null,
+          "evidence": "我覺得自己散步很放鬆，你喜歡哪段步道？",
+          "dims": [
+            null,
+            4,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我最近也拍了幾張夕陽，我喜歡日落前的金色光線。",
+          "turn": 3,
+          "score": 47,
+          "delta": 4,
+          "event": 0,
+          "content": 4,
+          "tag": "交流興趣",
+          "messages": [
+            "我覺得日落前的光線也挺溫柔的，像慢慢收起來的禮物。"
+          ],
+          "reason": "你提到喜歡日落前的金色光線，我以溫和共鳴回應，不擴展也不強求，保持平等交談節奏。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我最近也拍了幾張夕陽，我喜歡日落前的金色光線。",
+          "dims": [
+            4,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我覺得留點時間做自己喜歡的事很重要，你怎麼看？",
+          "turn": 4,
+          "score": 53,
+          "delta": 6,
+          "event": 0,
+          "content": 6,
+          "tag": "交流觀點",
+          "messages": [
+            "我覺得這樣也不錯啊",
+            "你最近有在做什麼讓自己放鬆的事嗎？"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我覺得留點時間做自己喜歡的事很重要，你怎麼看？",
+          "dims": [
+            4,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "辛苦了，想休息就好好休息，晚點有空再聊。",
+          "turn": 5,
+          "score": 60,
+          "delta": 7,
+          "event": 0,
+          "content": 7,
+          "tag": "尊重界線",
+          "messages": [
+            "你先忙你的",
+            "等到太陽快掉進海裡才捨得回家"
+          ],
+          "reason": "你回應對方讓你休息的好意，簡短收下且不追問，保持平衡與尊重。（符合角色的互動偏好 +1，另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "辛苦了，想休息就好好休息，晚點有空再聊。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我今天忙到很晚，聽音樂才放鬆下來。你都怎麼充電？",
+          "turn": 6,
+          "score": 66,
+          "delta": 6,
+          "event": 0,
+          "content": 6,
+          "tag": "接住情緒",
+          "messages": [
+            "我會走到海邊走走，聽風聲才覺得輕鬆。",
+            "現在常拿手機拍些光影，當是給自己的一點小獎勵。"
+          ],
+          "reason": "你提到忙到很晚靠聽音樂放鬆，回應時分享了自己走海邊、聽風聲的習慣，貼近對方情緒且自然不強求。（另一項正向行為 +1）",
+          "alt": null,
+          "evidence": "我今天忙到很晚，聽音樂才放鬆下來。你都怎麼充電？",
+          "dims": [
+            4,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "聽起來你有自己的節奏，我也很珍惜這種感受。",
+          "turn": 7,
+          "score": 71,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "接住情緒",
+          "messages": [
+            "我覺得這樣也不錯啊"
+          ],
+          "reason": "你表達對對方節奏的認同，溫和接住並肯定這種感受，不強求同步，符合情感共鳴。",
+          "alt": null,
+          "evidence": "聽起來你有自己的節奏，我也很珍惜這種感受。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "對我來說，兩個人能分享生活也保有各自的興趣很重要。",
+          "turn": 8,
+          "score": 76,
+          "delta": 5,
+          "event": 0,
+          "content": 5,
+          "tag": "交流觀點",
+          "messages": [
+            "你會怎麼平衡分享和獨處呢？"
+          ],
+          "reason": "從發生的事聊到背後的看法，讓彼此更了解。",
+          "alt": null,
+          "evidence": "對我來說，兩個人能分享生活也保有各自的興趣很重要。",
+          "dims": [
+            null,
+            5,
+            null,
+            null,
+            null,
+            null
+          ],
+          "emotion": "happy",
+          "gesture": "nod",
+          "intensity": 1,
+          "eventName": ""
+        },
+        {
+          "text": "我希望能彼此支持，忙的時候也不用擔心漏掉訊息。",
+          "turn": 9,
+          "score": 82,
+          "delta": 6,
+          "event": 0,
+          "content": 6,
+          "tag": "互相支持",
+          "messages": [
+            "你先忙你的，我會守著這個空間。"
+          ],
+          "reason": "表達願意互相支持，沒有把情緒責任交給一方。（符合角色的互動偏好 +1）",
+          "alt": null,
+          "evidence": "我希望能彼此支持，忙的時候也不用擔心漏掉訊息。",
+          "dims": [
+            null,
+            null,
+            null,
+            5,
+            null,
+            null
+          ],
+          "emotion": "affection",
+          "gesture": "lean_forward",
+          "intensity": 0,
+          "eventName": ""
+        }
+      ],
+      "turn": 9,
+      "opening": [],
+      "score": 82,
+      "extra": 0,
+      "finish": "win"
+    }
+  }
+]

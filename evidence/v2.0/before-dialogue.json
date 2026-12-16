@@ -1,0 +1,80 @@
+{
+  "status": 200,
+  "history": [
+    {
+      "text": "怎麼突然想去逛市集買花？",
+      "messages": [
+        "你滿懂的嘛哈哈。",
+        "市集那束粉色的花，我可是繞了三圈才決定的。"
+      ],
+      "emotion": "happy",
+      "gesture": "laugh",
+      "delta": 3
+    },
+    {
+      "text": "我也會繞好多圈，喜歡的東西都很貴哈哈",
+      "messages": [
+        "上次看電影，片尾曲都播完了我還坐著。"
+      ],
+      "emotion": "happy",
+      "gesture": "laugh",
+      "delta": 4
+    },
+    {
+      "text": "為什麼突然跳到電影了？",
+      "messages": [
+        "你滿懂的嘛哈哈。",
+        "我有一份甜點口袋名單，越吃越長哈哈。"
+      ],
+      "emotion": "happy",
+      "gesture": "laugh",
+      "delta": 5
+    },
+    {
+      "text": "妳現在在忙什麼？",
+      "messages": [
+        "今天趕了好多貼文，好累喔，我想先休息。"
+      ],
+      "emotion": "sad",
+      "gesture": "lower_gaze",
+      "delta": 4
+    },
+    {
+      "text": "妳剛才好像怪怪的",
+      "messages": [
+        "蛤？我漏掉什麼了嗎？"
+      ],
+      "emotion": "confused",
+      "gesture": "tilt_head",
+      "delta": 0
+    },
+    {
+      "text": "你一直跳話題",
+      "messages": [
+        "蛤？我漏掉什麼了嗎？"
+      ],
+      "emotion": "confused",
+      "gesture": "tilt_head",
+      "delta": 0
+    },
+    {
+      "text": "漏掉我啦",
+      "messages": [
+        "蛤？我漏掉什麼了嗎？"
+      ],
+      "emotion": "confused",
+      "gesture": "tilt_head",
+      "delta": 0
+    },
+    {
+      "text": "又是這句",
+      "messages": [
+        "蛤？我漏掉什麼了嗎？"
+      ],
+      "emotion": "confused",
+      "gesture": "tilt_head",
+      "delta": 0
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "n": 0,
+    "m": "neutral",
+    "key": "adjust_glasses",
+    "frames": 44,
+    "facialFrames": 44
+  },
+  {
+    "n": 0,
+    "m": "happy",
+    "key": "nod",
+    "frames": 45,
+    "facialFrames": 45
+  },
+  {
+    "n": 0,
+    "m": "excited",
+    "key": "lean_forward",
+    "frames": 44,
+    "facialFrames": 44
+  },
+  {
+    "n": 0,
+    "m": "shy",
+    "key": "scratch_neck",
+    "frames": 44,
+    "facialFrames": 44
+  },
+  {
+    "n": 0,
+    "m": "affection",
+    "key": "smile",
+    "frames": 44,
+    "facialFrames": 44
+  },
+  {
+    "n": 0,
+    "m": "confused",
+    "key": "adjust_glasses",
+    "frames": 44,
+    "facialFrames": 44
+  },
+  {
+    "n": 0,
+    "m": "sad",
+    "key": "lower_gaze",
+    "frames": 44,
+    "facialFrames": 44
+  },
+  {
+    "n": 0,
+    "m": "doubtful",
+    "key": "look_away",
+    "frames": 44,
+    "facialFrames": 44
+  },
+  {
+    "n": 0,
+    "m": "annoyed",
+    "key": "look_away",
+    "frames": 44,
+    "facialFrames": 44
+  },
+  {
+    "n": 0,
+    "m": "angry",
+    "key": "lower_gaze",
+    "frames": 44,
+    "facialFrames": 44
+  },
+  {
+    "n": 1,
+    "m": "neutral",
+    "key": "idle",
+    "frames": 39,
+    "facialFrames": 39
+  },
+  {
+    "n": 1,
+    "m": "happy",
+    "key": "laugh",
+    "frames": 39,
+    "facialFrames": 39
+  },
+  {
+    "n": 1,
+    "m": "excited",
+    "key": "show_camera",
+    "frames": 40,
+    "facialFrames": 40
+  },
+  {
+    "n": 1,
+    "m": "shy",
+    "key": "scratch_neck",
+    "frames": 39,
+    "facialFrames": 39
+  },
+  {
+    "n": 1,
+    "m": "affection",
+    "key": "smile",
+    "frames": 40,
+    "facialFrames": 40
+  },
+  {
+    "n": 1,
+    "m": "confused",
+    "key": "tilt_head",
+    "frames": 40,
+    "facialFrames": 40
+  },
+  {
+    "n": 1,
+    "m": "sad",
+    "key": "lower_gaze",
+    "frames": 40,
+    "facialFrames": 40
+  },
+  {
+    "n": 1,
+    "m": "doubtful",
+    "key": "think",
+    "frames": 40,
+    "facialFrames": 40
+  },
+  {
+    "n": 1,
+    "m": "annoyed",
+    "key": "lean_back",
+    "frames": 40,
+    "facialFrames": 40
+  },
+  {
+    "n": 1,
+    "m": "angry",
+    "key": "stop_hand",
+    "frames": 40,
+    "facialFrames": 40
+  },
+  {
+    "n": 2,
+    "m": "neutral",
+    "key": "brush_hair",
+    "frames": 37,
+    "facialFrames": 36
+  },
+  {
+    "n": 2,
+    "m": "happy",
+    "key": "laugh",
+    "frames": 37,
+    "facialFrames": 23
+  },
+  {
+    "n": 2,
+    "m": "excited",
+    "key": "laugh",
+    "frames": 37,
+    "facialFrames": 37
+  },
+  {
+    "n": 2,
+    "m": "shy",
+    "key": "cover_mouth",
+    "frames": 37,
+    "facialFrames": 31
+  },
+  {
+    "n": 2,
+    "m": "affection",
+    "key": "smile",
+    "frames": 37,
+    "facialFrames": 37
+  },
+  {
+    "n": 2,
+    "m": "confused",
+    "key": "tilt_head",
+    "frames": 37,
+    "facialFrames": 37
+  },
+  {
+    "n": 2,
+    "m": "sad",
+    "key": "lower_gaze",
+    "frames": 37,
+    "facialFrames": 37
+  },
+  {
+    "n": 2,
+    "m": "doubtful",
+    "key": "look_away",
+    "frames": 37,
+    "facialFrames": 37
+  },
+  {
+    "n": 2,
+    "m": "annoyed",
+    "key": "look_away",
+    "frames": 37,
+    "facialFrames": 37
+  },
+  {
+    "n": 2,
+    "m": "angry",
+    "key": "stop_hand",
+    "frames": 37,
+    "facialFrames": 37
+  },
+  {
+    "n": 3,
+    "m": "neutral",
+    "key": "smile",
+    "frames": 48,
+    "facialFrames": 48
+  },
+  {
+    "n": 3,
+    "m": "happy",
+    "key": "nod",
+    "frames": 49,
+    "facialFrames": 30
+  },
+  {
+    "n": 3,
+    "m": "excited",
+    "key": "show_camera",
+    "frames": 49,
+    "facialFrames": 49
+  },
+  {
+    "n": 3,
+    "m": "shy",
+    "key": "brush_hair",
+    "frames": 49,
+    "facialFrames": 49
+  },
+  {
+    "n": 3,
+    "m": "affection",
+    "key": "lean_forward",
+    "frames": 49,
+    "facialFrames": 49
+  },
+  {
+    "n": 3,
+    "m": "confused",
+    "key": "tilt_head",
+    "frames": 49,
+    "facialFrames": 49
+  },
+  {
+    "n": 3,
+    "m": "sad",
+    "key": "lower_gaze",
+    "frames": 49,
+    "facialFrames": 49
+  },
+  {
+    "n": 3,
+    "m": "doubtful",
+    "key": "think",
+    "frames": 49,
+    "facialFrames": 49
+  },
+  {
+    "n": 3,
+    "m": "annoyed",
+    "key": "lean_back",
+    "frames": 49,
+    "facialFrames": 49
+  },
+  {
+    "n": 3,
+    "m": "angry",
+    "key": "stop_hand",
+    "frames": 49,
+    "facialFrames": 49
+  }
+]

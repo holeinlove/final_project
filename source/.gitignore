@@ -1,0 +1,12 @@
+node_modules/
+.output/
+.nuxt/
+.data/
+.env
+.env.*
+!.env.example
+*.log
+*.zip
+*.gguf
+.DS_Store
+開發進度.md

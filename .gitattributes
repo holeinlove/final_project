@@ -1,0 +1,8 @@
+*.html -text
+*.zip binary
+*.woff2 binary
+*.svg -text
+*.jpg binary
+*.png binary
+*.pdf binary
+*.mp4 binary
