@@ -21,6 +21,42 @@ const uncertain =
   /[?？]|如果|沒買|不打算|還沒決定|考慮|也許|可能|要不要|你想|妳想|你要|妳要|你有|妳有|什麼|不送|沒有要|還沒買|別幫/
 const canonical = (w: string) => w.replace(/(爸|媽|哥|姐|姊|弟|妹)\1?/g, '$1').replaceAll('姊', '姐')
 type Fact = { owner: string; item: string; at: number }
+const colors =
+  /(?:深|淺|亮|暗|天|海|湖|草|墨|米|粉|酒|橄欖|寶|桃)?(?:藍|紅|綠|黃|白|黑|粉|紫|橘|橙|灰|棕|咖啡|金|銀)色/g
+const hasChange = /(?:改成|改送|換成|更正|打錯|記錯|寫錯|是送|其實是|應該是|不是|說錯|講錯|弄錯|正確是|才對)/
+const simplified = (item: string) => item.replace(/色的/g, '色').replace(/(?:啦|喔|啊|才對)+$/, '')
+function colorCorrection(prev: Fact, line: string, i: number): Fact | undefined {
+  // Amend just the colour of the existing item. A colour mentioned for
+  // another object or a different preference is not a gift correction.
+  if (!hasChange.test(line) || /喜歡|偏好|最愛|想要|貓|狗|名字|照片|天氣|牆壁|背景|燈光|衣服穿/.test(line))
+    return
+  const base = prev.item.replace(colors, '').replace(/^的/, '')
+  if (base.length < 1) return
+  const parts = line.split(/[，。！、,！!；\s]+/).filter(Boolean)
+  let color = '',
+    negated = false
+  for (const part of parts) {
+    for (const m of part.matchAll(colors)) {
+      const left = part.slice(0, m.index)
+      const right = part.slice(m.index! + m[0].length).replace(/^的/, '')
+      if (/不是|不對|沒有/.test(left.slice(-2))) {
+        if (prev.item.includes(m[0])) negated = true
+        continue
+      }
+      if (right && !right.startsWith(base) && !/^(?:才對|那條|那個|那件|啦|啊|喔|我說錯了|不是)/.test(right))
+        continue
+      if (
+        !right.startsWith(base) &&
+        !/(?:改成|換成|是|改送|更正|改為|顏色|色|打錯|說錯|記錯|弄錯|講錯|寫錯|成了)$/.test(left) &&
+        !(left === '' && parts.length > 1)
+      )
+        continue
+      color = m[0]
+    }
+  }
+  if (!color && !negated) return
+  return { item: color + base, at: i, owner: prev.owner }
+}
 export function personal(s: State, text: string) {
   const rows = [...s.logs.map((l) => l.text), text]
   let gift: Fact | undefined, animal: Fact | undefined
@@ -37,8 +73,10 @@ export function personal(s: State, text: string) {
     const item = whatFirst?.[1] || whoFirst?.[2]
     const owner = whatFirst?.[2] || whoFirst?.[1]
     if (item && owner && !/禮物|東西|什麼|幫忙|不是|沒有|想想|喜歡|要去/.test(item))
-      gift = { item, owner, at: i }
-    else if (gift && /(?:改成|改送|換成|更正|打錯|記錯|寫錯|是送|其實是|應該是|不是)/.test(line)) {
+      gift = { item: simplified(item), owner, at: i }
+    else if (gift && hasChange.test(line)) {
+      const updated = colorCorrection(gift, line, i)
+      if (updated) gift = updated
       const changes = line
         .split(/不是[^，,。]{1,12}[，,。]?是|改成|改送|換成|其實是|應該是|更正|說錯|打錯|寫錯|記錯|是送/)
         .filter(Boolean)
@@ -53,8 +91,14 @@ export function personal(s: State, text: string) {
         /送|買|給|其實是|是[我家親]?(?:姊|妹|哥|弟|姐|媽|爸|朋友|同事)|改成/.test(line)
       )
         gift = { ...gift, owner: newOwner, at: i }
-      else if (newItem && /改成|改送|換成/.test(line)) gift = { ...gift, item: newItem, at: i }
-      else if (/不是.{0,6}(送|給)|改成/.test(line)) gift = undefined
+      else if (
+        !updated &&
+        newItem &&
+        /改成|改送|換成/.test(line) &&
+        !/叫|名字|顏色|寵物|地點|時間|明天|貓|狗/.test(line)
+      )
+        gift = { ...gift, item: simplified(newItem), at: i }
+      else if (!updated && /不是.{0,6}(送|給)/.test(line)) gift = undefined
     }
     const m = line.match(pet)
     if (m && !/什麼|一隻|你的|牠的|我家/.test(m[2])) animal = { item: m[2], owner: m[1], at: i }
@@ -99,16 +143,21 @@ export function validateRecall(s: State, text: string, reply: string) {
     giftQuestion(text) &&
     !/你要送|我該|妳要送|要送你|還能送|建議|覺得|想法|合適|適合|另外|送得好/.test(text)
   ) {
-    const word = canonical(reply)
+    const word = canonical(simplified(reply))
     const owner = canonical(gift.owner)
     const needsOwner = /誰|給誰|哪位/.test(text)
     const needsItem = /什麼|禮物|哪個|啥|顏色/.test(text)
     const wrongPerson = [...reply.matchAll(new RegExp(kin, 'g'))].some((x) => canonical(x[0]) !== owner)
+    const color = gift.item.match(colors)?.[0]
+    const saysColor = reply.match(colors) || []
+    const correctColor = !color || !saysColor.length || saysColor.at(-1) === color
     const correctItem =
-      word.includes(canonical(gift.item)) ||
-      (!/顏色/.test(text) && word.includes(canonical(gift.item.slice(-2))))
+      correctColor &&
+      (word.includes(canonical(gift.item)) ||
+        (!/顏色|什麼色/.test(text) && word.includes(canonical(gift.item.slice(-2)))))
     if (
       wrongPerson ||
+      !correctColor ||
       (needsOwner && !word.includes(owner)) ||
       (needsItem && !correctItem) ||
       /不記得|忘了|沒說|不清楚|我(要|會)送我/.test(reply)

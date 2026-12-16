@@ -140,3 +140,35 @@ test('injection, duplicate, malformed or failed generation cannot spend an extra
   )
   assert.equal(JSON.stringify(prior), previous)
 })
+
+test('corrected gift colour in the recorded game does not regress to a stale fact', async () => {
+  const s = withHistory([
+    '你說在市集繞了好幾圈，最後有買花嗎？',
+    '我倒是買了條藍色圍巾要送妹妹，她下週生日。',
+    '更正一下，是綠色的圍巾，剛剛打錯了。',
+  ])
+  const q = '考考你，我要送誰什麼顏色的禮物？'
+  assert.deepEqual(personal(s, q).gift, { owner: '妹妹', item: '綠色圍巾', at: 2 })
+  assert.match(conversation(s, q).at(-1)!.content, /綠色圍巾/)
+  assert.equal(validateRecall(s, q, '你要送妹妹綠色的圍巾。'), undefined)
+  const correct = await ai(s, q, '你準備了一條綠色的圍巾送妹妹。')
+  assert.equal(correct.logs.at(-1)?.responseSource, 'AI')
+  const stale = await ai(s, q, '你要送妹妹藍色圍巾啊。')
+  assert.match(stale.logs.at(-1)!.messages.join(''), /妹妹綠色圍巾/)
+  assert.equal(stale.logs.at(-1)?.responseSource, '記憶校對')
+})
+test('partial corrections preserve the recipient and item, unrelated colours do not replace them', () => {
+  const q = '記得我的禮物是什麼顏色嗎？'
+  for (const line of [
+    '我說錯了，不是藍色，是綠色',
+    '應該是綠色的。',
+    '綠色才對，剛剛講錯了。',
+    '更正，是綠色不是藍色',
+    '我最後把顏色換成綠色',
+  ]) {
+    const s = withHistory(['我買了一條藍色的圍巾要送妹妹', line, '後來逛了書店'])
+    assert.deepEqual(personal(s, q).gift, { owner: '妹妹', item: '綠色圍巾', at: 1 }, line)
+  }
+  const s = withHistory(['我買了藍色圍巾給妹妹', '我剛說錯了，家裡的貓是橘色的。', '妹妹其實是喜歡綠色。'])
+  assert.deepEqual(personal(s, q).gift, { owner: '妹妹', item: '藍色圍巾', at: 0 })
+})

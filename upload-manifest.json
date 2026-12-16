@@ -444,18 +444,18 @@
     },
     {
       "path": "Heartline.html",
-      "size": 8219618,
-      "sha256": "cd215e7a2a7428e56bcea9c582872348e40563a963805c90f3b59d9e0a8a44c3"
+      "size": 8220881,
+      "sha256": "3bf3752ad78d36cf55bea83083c75901799dcdf47880db93e8ccd87a3b221288"
     },
     {
       "path": "index.html",
-      "size": 8219618,
-      "sha256": "cd215e7a2a7428e56bcea9c582872348e40563a963805c90f3b59d9e0a8a44c3"
+      "size": 8220881,
+      "sha256": "3bf3752ad78d36cf55bea83083c75901799dcdf47880db93e8ccd87a3b221288"
     },
     {
       "path": "ITERATION-AND-ACCEPTANCE.md",
-      "size": 5216,
-      "sha256": "d200f7dea02d1a43f72cb92e60fad977c90d3ad04df48c3783604b7e9ce77784"
+      "size": 5685,
+      "sha256": "183845be18a0d0c7ceca6d7859a4b7b95a7bb4d4c989dd25f8c9a57aa5e351eb"
     },
     {
       "path": "PORTABLE-README.md",
@@ -599,8 +599,8 @@
     },
     {
       "path": "source/course/ITERATION-AND-ACCEPTANCE.md",
-      "size": 5216,
-      "sha256": "d200f7dea02d1a43f72cb92e60fad977c90d3ad04df48c3783604b7e9ce77784"
+      "size": 5685,
+      "sha256": "183845be18a0d0c7ceca6d7859a4b7b95a7bb4d4c989dd25f8c9a57aa5e351eb"
     },
     {
       "path": "source/course/PORTABLE-README.md",
@@ -869,8 +869,8 @@
     },
     {
       "path": "source/server/lib/personal.ts",
-      "size": 6395,
-      "sha256": "93844b654366ae23a686e661eb9c792377630735c30423560d48593f17796d18"
+      "size": 8639,
+      "sha256": "eb809f6883dd4640a4273cc2d1f45ef962882165d9c1477e1edfdd06cad40f84"
     },
     {
       "path": "source/server/lib/provider.ts",
@@ -979,8 +979,8 @@
     },
     {
       "path": "source/tests/dialogue.test.ts",
-      "size": 7064,
-      "sha256": "457526ea13668bd4b08c44b984640fde7dca48747796676cbd284483b8437236"
+      "size": 8870,
+      "sha256": "9d460727f45a8f728ba7e46dcf1a58cee020a3a7a3ac6ca12c78b00e2ad3743f"
     },
     {
       "path": "source/tests/edges.mjs",
@@ -1064,8 +1064,8 @@
     },
     {
       "path": "Heartline-portable.zip",
-      "size": 46182245,
-      "sha256": "3f493f7a93d29d37ede5e31302b5bdf34c5017d23a9955e71ccdac5a1d881468"
+      "size": 46183754,
+      "sha256": "0ae234e227ec37e7c6c9a885b25137756d18acec0d44ac089a032ef789594244"
     }
   ]
 }
