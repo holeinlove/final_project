@@ -1,5 +1,5 @@
 {
-  "version": "2.2",
+  "version": "2.2.1",
   "format": "SHA-256",
   "files": [
     {
@@ -59,8 +59,8 @@
     },
     {
       "path": "downloads.html",
-      "size": 6076,
-      "sha256": "73f6c898cedd719e8e4f08addc34c17cf73a11a3c77e9397c114660ae24b6ad3"
+      "size": 6457,
+      "sha256": "967ec3ed8e4c98c3b6dc16d4a960dde20e6118bd7915b0b2ce1a00d12687e21c"
     },
     {
       "path": "engine/heartline-v21.js",
@@ -343,6 +343,21 @@
       "sha256": "99e469b775f528d7c747796498918e692722629d97bbab1c6bff2fee5d2d0fea"
     },
     {
+      "path": "evidence/v2.2/camera/options.png",
+      "size": 96991,
+      "sha256": "0690e12c75a9afc4083aa685cf86b4fb992d456387e237649deb0cb62c2c3fbd"
+    },
+    {
+      "path": "evidence/v2.2/camera/turn-5.png",
+      "size": 149007,
+      "sha256": "da08a429610ec780df6a2fe11a8471a01512e7003f4ad755bbcde083bdc162c9"
+    },
+    {
+      "path": "evidence/v2.2/camera/turns.json",
+      "size": 2002,
+      "sha256": "c1792a281bc74ec9c47990d10b173a993550268d9e3c591c9ac9e9d0e043dee9"
+    },
+    {
       "path": "evidence/v2.2/gemini/options.png",
       "size": 307494,
       "sha256": "e4343f3c622dac4d833962b4cd33b511a6e7fef18432d5afd505991b7097d93b"
@@ -366,6 +381,21 @@
       "path": "evidence/v2.2/gemini/turns.json",
       "size": 2795,
       "sha256": "270a2f89fc0a2e4da2821cb60345d5c14e31ab1f89abe26ef68b221580f46d45"
+    },
+    {
+      "path": "evidence/v2.2/glm-verified/options.png",
+      "size": 96991,
+      "sha256": "0690e12c75a9afc4083aa685cf86b4fb992d456387e237649deb0cb62c2c3fbd"
+    },
+    {
+      "path": "evidence/v2.2/glm-verified/turn-1.png",
+      "size": 111328,
+      "sha256": "5a4ca48b0c3fc4fe27c1552029d62b76dad034167f87e53ad593ee5444f198b3"
+    },
+    {
+      "path": "evidence/v2.2/glm-verified/turns.json",
+      "size": 507,
+      "sha256": "8c10b30d52c12b5f45b5c90c0ef940810e159f36d3eb59e74b1d0648fa5aedaa"
     },
     {
       "path": "evidence/v2.2/pet/options.png",
@@ -394,8 +424,13 @@
     },
     {
       "path": "FREE-AI.md",
-      "size": 10176,
-      "sha256": "2a53a687ecfef7fb9880ec52bf7d5699d6639303ed253b462d65a15eb04fa082"
+      "size": 11010,
+      "sha256": "ca5ccb3d1794ae3866c03416e9011af5e3c3f983a793a1b8d57125be2428557d"
+    },
+    {
+      "path": "Heartline-cloud.html",
+      "size": 1299185,
+      "sha256": "302c3156ce1718014bdb78d6785effdb945355ef20590950d3f56fa276d76298"
     },
     {
       "path": "Heartline-conversation.html",
@@ -409,18 +444,18 @@
     },
     {
       "path": "Heartline.html",
-      "size": 8211138,
-      "sha256": "b4b1e01f72a5e35d606a8297e6acc683405e64cd35448bf3e5f66b1ad8203d70"
+      "size": 8219618,
+      "sha256": "cd215e7a2a7428e56bcea9c582872348e40563a963805c90f3b59d9e0a8a44c3"
     },
     {
       "path": "index.html",
-      "size": 8211138,
-      "sha256": "b4b1e01f72a5e35d606a8297e6acc683405e64cd35448bf3e5f66b1ad8203d70"
+      "size": 8219618,
+      "sha256": "cd215e7a2a7428e56bcea9c582872348e40563a963805c90f3b59d9e0a8a44c3"
     },
     {
       "path": "ITERATION-AND-ACCEPTANCE.md",
-      "size": 4526,
-      "sha256": "cbfa2768723b7b5aac6081c2c369118c7f2b0d9e63529840f4256ca217a6b6e0"
+      "size": 5216,
+      "sha256": "d200f7dea02d1a43f72cb92e60fad977c90d3ad04df48c3783604b7e9ce77784"
     },
     {
       "path": "PORTABLE-README.md",
@@ -429,8 +464,8 @@
     },
     {
       "path": "README.md",
-      "size": 4629,
-      "sha256": "ca2eb1ad474107fc98a889d274f8690c915e4ada629d1ada57ee25a876759bcf"
+      "size": 4720,
+      "sha256": "c894620788b9fde222b5319b8415d2254e671dc6d291f71617d3728a929738b2"
     },
     {
       "path": "source/.env.example",
@@ -548,19 +583,24 @@
       "sha256": "d4478610cb18ff64e4457d1e330351d3db3f3a7309fbe2b6292b93946673d2aa"
     },
     {
+      "path": "source/course/cloud.html",
+      "size": 5675,
+      "sha256": "7af0d2377cf36234990b3ef4e59b6d449208e45fa7ba471b585448bd0e5a527d"
+    },
+    {
       "path": "source/course/downloads.html",
-      "size": 6076,
-      "sha256": "73f6c898cedd719e8e4f08addc34c17cf73a11a3c77e9397c114660ae24b6ad3"
+      "size": 6457,
+      "sha256": "967ec3ed8e4c98c3b6dc16d4a960dde20e6118bd7915b0b2ce1a00d12687e21c"
     },
     {
       "path": "source/course/FREE-AI.md",
-      "size": 10176,
-      "sha256": "2a53a687ecfef7fb9880ec52bf7d5699d6639303ed253b462d65a15eb04fa082"
+      "size": 11010,
+      "sha256": "ca5ccb3d1794ae3866c03416e9011af5e3c3f983a793a1b8d57125be2428557d"
     },
     {
       "path": "source/course/ITERATION-AND-ACCEPTANCE.md",
-      "size": 4526,
-      "sha256": "cbfa2768723b7b5aac6081c2c369118c7f2b0d9e63529840f4256ca217a6b6e0"
+      "size": 5216,
+      "sha256": "d200f7dea02d1a43f72cb92e60fad977c90d3ad04df48c3783604b7e9ce77784"
     },
     {
       "path": "source/course/PORTABLE-README.md",
@@ -569,8 +609,8 @@
     },
     {
       "path": "source/course/README.md",
-      "size": 4629,
-      "sha256": "ca2eb1ad474107fc98a889d274f8690c915e4ada629d1ada57ee25a876759bcf"
+      "size": 4720,
+      "sha256": "c894620788b9fde222b5319b8415d2254e671dc6d291f71617d3728a929738b2"
     },
     {
       "path": "source/course/SUBMISSION-v2.0.md",
@@ -684,13 +724,13 @@
     },
     {
       "path": "source/scripts/course-site.mjs",
-      "size": 9521,
-      "sha256": "299361f41b679fa2579e2bb8d9b8a796adecca9b317e1040e742440b73bc6a10"
+      "size": 13620,
+      "sha256": "d936fef1ab91320e4a5d412cbeca68f3556d4b8ea17b61c8f6c195316a395f0c"
     },
     {
       "path": "source/scripts/course.mjs",
-      "size": 22426,
-      "sha256": "3341c6867f04a0b2869c7889aef60d2943adbb7594a4fc6889d885dd985f5d26"
+      "size": 22490,
+      "sha256": "055e95cf4b1c82541fa4049b9e0b8c81a6639a66e77c08d1872b9694ed3b20d3"
     },
     {
       "path": "source/scripts/dialog-check.ts",
@@ -734,8 +774,8 @@
     },
     {
       "path": "source/scripts/record.mjs",
-      "size": 7761,
-      "sha256": "2de9e3071162453b726dd3f286d5ceb0a79be5fc024e72e8806d8d7f69ec2dea"
+      "size": 9954,
+      "sha256": "4f3c5041b2012e45bd04c006ae9715aa82fdff6b05c4f17afe93c34dacbfbba5"
     },
     {
       "path": "source/scripts/standalone.mjs",
@@ -779,8 +819,8 @@
     },
     {
       "path": "source/server/cloud/completion.ts",
-      "size": 12569,
-      "sha256": "e253570f0398ccff6293abcd1182e22f31349109152ba868d8672156281be8df"
+      "size": 12909,
+      "sha256": "949e00b9db0e097a00681935cf5488b966c2e13c5b2dd251a91fbc4bd25069ba"
     },
     {
       "path": "source/server/cloud/config.ts",
@@ -814,13 +854,13 @@
     },
     {
       "path": "source/server/lib/demo.ts",
-      "size": 22042,
-      "sha256": "b71108b5806c0bc7eb430d3183b9a16de6c11242228b907d7013991fc0e00a8b"
+      "size": 22068,
+      "sha256": "49cf504ad4813c1bfb73a6a021cf52713d75fd2cb2fa88882fedd291ac099ace"
     },
     {
       "path": "source/server/lib/dialogue.ts",
-      "size": 13231,
-      "sha256": "c7ffabf466a677daa3a797ba459c05d5400c1ad1f307c7201f85d4741227002f"
+      "size": 13331,
+      "sha256": "4cbdfb2c3a8d6a19a583efa32d8e4664da461d888652477959438703115eaee2"
     },
     {
       "path": "source/server/lib/opencc.d.ts",
@@ -843,6 +883,11 @@
       "sha256": "451684530cf6921dbc034d08c97b2ea499776427d4f81e62c29bd7d2af95d49c"
     },
     {
+      "path": "source/server/lib/repair.ts",
+      "size": 15634,
+      "sha256": "b3c161afcfb67453b95f9f7d7d99b77d3a33f6386f35a2d2b90720104098a720"
+    },
+    {
       "path": "source/server/lib/rules.ts",
       "size": 8679,
       "sha256": "8204ab2a24e9983e388b877d61aef23f965611fc841b5223d4255b58258a9597"
@@ -859,8 +904,8 @@
     },
     {
       "path": "source/server/lib/threads.ts",
-      "size": 31522,
-      "sha256": "b0359b6fbb2228704afac082ba1859c497eef96acd0fcac733166d98758940da"
+      "size": 29115,
+      "sha256": "02b2102f8b6da711336c53461458ef371ef5d06571d8b2959d8f4f7262100be2"
     },
     {
       "path": "source/server/lib/turn.ts",
@@ -929,8 +974,8 @@
     },
     {
       "path": "source/tests/course-site.mjs",
-      "size": 4095,
-      "sha256": "1e0491e6e0f60d60a67790630931c7ec2f3060fe57bf2d835e1e8b00d7fd8503"
+      "size": 5652,
+      "sha256": "7b8bc40c87fb65d909deacdb0f597dfee032f1db2a15b0bcdef193553673a214"
     },
     {
       "path": "source/tests/dialogue.test.ts",
@@ -993,14 +1038,19 @@
       "sha256": "7de2a47e17d4078579e117165e13d46d5ccc9a13d423088f31ca4dacdd21af9b"
     },
     {
+      "path": "source/tests/repair.test.ts",
+      "size": 6479,
+      "sha256": "ffb88dad37b50b64412244424764e8efbdca2a861757e267cb87ade9c0795a9b"
+    },
+    {
       "path": "source/tests/rules.test.ts",
       "size": 9076,
       "sha256": "40462d48457093188c5a592b417126ba419ccf947edf86a8532b125fcf07e6a5"
     },
     {
       "path": "source/tests/web-ai.mjs",
-      "size": 6569,
-      "sha256": "7251172332cbfca18ca8f9727f186a18355832bfd079e97bd2dfdbe5f028c13d"
+      "size": 7628,
+      "sha256": "c1adcacf4a5a41cf3d158e597aad8d7a9010189bb07a979f14539ab0e91bf6cb"
     },
     {
       "path": "source/tsconfig.json",
@@ -1014,8 +1064,8 @@
     },
     {
       "path": "Heartline-portable.zip",
-      "size": 44745167,
-      "sha256": "e01175a2906c8031a929bc29287038ea91071bc178bde89c837a7c32ad86420f"
+      "size": 46182245,
+      "sha256": "3f493f7a93d29d37ede5e31302b5bdf34c5017d23a9955e71ccdac5a1d881468"
     }
   ]
 }

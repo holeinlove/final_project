@@ -3,6 +3,7 @@ import { cast, emotions, names } from '../../shared/data'
 import { cues, adjust, guard } from './coach'
 import { correction, demo } from './demo'
 import { thread } from './threads'
+import { repairContext, repairInstruction, repairEvidence, usefulRepair } from './repair'
 import { memoryHint, validateRecall } from './personal'
 import { stage, type State, type Output, norm, values } from './rules'
 import { boundaryReply } from './boundary'
@@ -52,12 +53,8 @@ function guidance(s: State, text: string) {
   if (askingMemory.test(text))
     return '對方正在考你記憶。只從對方先前親口說過的話找答案，具體回答，別補故事。不知道就坦白說。'
   if (t.act === 'switch') return '對方想換話題。立刻跟著對方的新話題聊，別再講上一個。'
-  if (t.act === 'lost' && t.subject)
-    return (
-      '對方在提醒你跑題，請先承認你跑題了，再接著聊「' +
-      t.subject.name +
-      '」的事。只聊原話題，不要解釋你為何想到別的事。'
-    )
+  const repair = repairContext(s, text)
+  if (repair) return repairInstruction(repair)
   if (/好糗|超糗|很糗|出糗|尷尬死|有夠尷尬|糗死/.test(text))
     return '對方在自嘲，接住他的幽默就好，不要責怪或給下次如何避免的建議。'
   if (t.act || /是.{0,15}[，, ]?不是|我說錯|更正|改成|搞錯了|說反了/.test(text))
@@ -67,13 +64,16 @@ function guidance(s: State, text: string) {
     return '對方問原因。沿用前文提到的事，先直接回答原因。'
   if (/因為.{0,16}(和|跟|陪)[妳你]|都怪[你妳].{0,6}(聊|可愛)|跟[妳你].{0,4}聊得太/.test(text))
     return '留意對方可能在開玩笑或示好，接住這句話。'
-  if (/不用.{0,4}(建議|安慰)|只想.{0,4}(聽|說|講)|想被聽/.test(text))
+  if (/(不用|先別|不要|別急著).{0,6}(建議|安慰|教我)|只想.{0,7}(聽|說|講|聊)|想被聽/.test(text))
     return '他需要你聽他說，別指導、追問或開始講自己。'
   if (/你呢|妳呢|那[妳你]咧/.test(text)) return '按照上一個話題，分享你自己的看法或經驗。'
   if (/[?？]|幾點|多少|哪個|怎麼|什麼|誰|怎樣|好嗎/.test(text))
     return '對方在問問題，第一句就要回答，禁止用反問代替答案。'
   if (c.fatigue) return '注意是誰遇到困擾，先回應他的感受。'
-  return '回應對方這句話的具體內容。先別問問題，直接分享你的反應。'
+  const recentQuestion = s.logs.slice(-2).some((l) => /[?？]|嗎[。！呀啊]?$/.test(l.messages.join('')))
+  if (!recentQuestion && text.length >= 8 && /我|剛|最近|本來|昨天|今天|終於|下週/.test(text))
+    return '先對他分享的具體細節說一句你的感受。真的好奇時，可以順著那個細節問一個簡短的問題，讓他有機會接下去。'
+  return '回應對方最新一句的細節，讓他感覺你有在聽。剛才若問過問題，先別追問。'
 }
 // Dialogue is supplied as alternating messages. Never pull commands from a
 // nickname, past exchange or model response into the system instruction.
@@ -119,10 +119,14 @@ export function conversation(s: State, text: string, compact = true): ChatLine[]
   }
   if (s.opening.length && prior.length === s.logs.length * 2)
     out.push({ role: 'assistant', content: s.opening.join(' ') })
-  const evidence = memoryHint(s, text)
+  const focus = repairContext(s, text)
+  const memory = memoryHint(s, text)
+  const evidence = [memory ? '【本局玩家提供的資料】' + memory : '', focus ? repairEvidence(focus) : '']
+    .filter(Boolean)
+    .join('\n')
   out.push(...prior, {
     role: 'user',
-    content: evidence ? '【本局玩家提供的資料】' + evidence + '\n【玩家最新訊息】' + text : text,
+    content: evidence ? evidence + '\n【玩家最新訊息】' + text : text,
   })
   return out
 }
@@ -164,7 +168,7 @@ function prune(s: State, text: string, raw: string) {
     if (!key) continue
     if (seen.has(key)) continue
     if (
-      norm(result.join('')).length>=6 &&
+      norm(result.join('')).length >= 6 &&
       /下次(記得|要|一定|可以|再|別|就)|下回記得|記得要|以後要|別忘了|你應該|給你.{0,3}建議/.test(part) &&
       !/建議|怎麼|下次|你覺得|你會/.test(text)
     )
@@ -213,16 +217,9 @@ export async function converse(
   const answer = prune(s, text, raw)
   const duplicate = (v: string) =>
     [...s.opening, ...s.logs.flatMap((l) => l.messages), text].some((q) => norm(q) === norm(v))
-  if (note) {
-    const t = thread(s, text)
-    const drift = t.act === 'lost' && t.subject && !t.subject.match.test(answer)
-    const avoids = /其實我|我剛剛在|我這人|我是因為|腦海|你才是|靈感|想到|分享給|下次一定|我就是/.test(answer)
-    const acknowledges =
-      /抱歉|對不起|不好意思|沒(有)?接|沒(有)?聽|誤會|我(剛剛)?(搞錯|漏|跳|說錯|弄錯|跑題|偏題|離題|扯遠|重複)|我先聽|我先停|沒注意|聽你說|你說得對|講過|我忽略/.test(
-        answer,
-      )
-    if ((drift || avoids || !acknowledges) && !duplicate(note.messages[0])) return finish(note, '對話修正')
-  }
+  // A concrete answer to the missed question is enough. Requiring an
+  // apology keyword used to replace good AI answers with stock apologies.
+  if (note && !usefulRepair(s, text, answer)) return finish(note, '對話修正')
   if (!note && values[base.primary] >= 0) {
     const fact = quotedFact(s, text, answer)
     if (fact && !duplicate(fact))

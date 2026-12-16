@@ -45,6 +45,7 @@ try {
     if (width === 1366) {
       for (const file of [
         'Heartline.html',
+        'Heartline-cloud.html',
         'Heartline-conversation.html',
         'Heartline-portable.zip',
         'Heartline-spec.md',
@@ -66,10 +67,44 @@ try {
         console.log('Verified download', file, received.length)
       }
     }
+    await p.getByRole('link', { name: '查看實測' }).click()
+    await p.locator('.experiment:visible').waitFor()
+    const selectors = p.locator('.cases button')
+    assert.equal(await selectors.count(), 4)
+    await context.setOffline(true)
+    for (const [i, size] of [8, 6, 5, 1].entries()) {
+      await selectors.nth(i).click()
+      const article = p.locator('.experiment:visible')
+      assert.equal(await article.count(), 1)
+      assert.equal(await article.locator('li').count(), size)
+      await article.locator('summary').click()
+      assert.ok((await article.locator('li').first().innerText()).includes('玩家'))
+      await article.locator('summary').click()
+      assert.ok((await article.locator('figure img').evaluate((img) => img.naturalWidth)) > 300)
+      if (i === 0 || i === 1) await snap('cloud-' + i)
+      if (width === 1366) {
+        const grab = p.waitForEvent('download')
+        await article.getByRole('link', { name: '下載完整截圖' }).click()
+        const screenshot = await grab
+        const dir = ['gemini', 'pet', 'camera', 'glm-verified'][i]
+        const original = readFileSync(
+          '.data/course/evidence/v2.2/' + dir + '/turn-' + (i === 3 ? '1' : '5') + '.png',
+        )
+        assert.ok(readFileSync(await screenshot.path()).equals(original))
+      }
+    }
+    await context.setOffline(false)
+    console.log('Verified four cloud examples offline', width)
+    await p.goto(new URL('downloads.html', base).href)
     await p.getByRole('link', { name: '線上閱讀' }).click()
     await p.waitForLoadState('load')
     await p.locator('#version').waitFor()
-    await p.waitForFunction(()=>document.readyState==='complete' && document.images.length>=2 && [...document.images].every(img=>img.complete&&img.naturalWidth>0))
+    await p.waitForFunction(
+      () =>
+        document.readyState === 'complete' &&
+        document.images.length >= 2 &&
+        [...document.images].every((img) => img.complete && img.naturalWidth > 0),
+    )
     await snap('model')
     if (width === 1366) {
       await context.setOffline(true)

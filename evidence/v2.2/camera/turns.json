@@ -1,0 +1,61 @@
+{
+  "model": "cloud",
+  "n": 1,
+  "turns": [
+    {
+      "text": "你去街拍最常帶哪顆鏡頭？",
+      "reply": "我通常都帶35mm，拍起來很剛好。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 9057,
+      "score": "38"
+    },
+    {
+      "text": "那你用那顆鏡頭，拍夜市的攤販會不會很難？",
+      "reply": "不會耶，光圈開大一點其實就很夠用了。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 4369,
+      "score": "42"
+    },
+    {
+      "text": "等等，我問的是光線不夠時你會怎麼拍。",
+      "reply": "對喔，光線真的太暗的話，我會找招牌的光補一下。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1872,
+      "score": "42"
+    },
+    {
+      "text": "我昨天也試著拍路燈下的小猫，照片卻一片黑。",
+      "reply": "路燈下真的不好抓曝光，你是用手機還是相機拍的啊？",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 2387,
+      "score": "46"
+    },
+    {
+      "text": "先別給我建議，我只是很喜歡小貓那時候的樣子。",
+      "reply": "那種專注的眼神真的會讓人想一直看著。",
+      "source": "Gemini 3.5 Flash-Lite",
+      "ms": 1867,
+      "score": "50"
+    }
+  ],
+  "errors": [],
+  "responses": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash-lite"
+  ],
+  "network": [
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game",
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game"
+  ],
+  "hosts": [
+    "holeinlove.github.io",
+    "heartline-chat-tw-play.kting0722.chatgpt.site"
+  ]
+}

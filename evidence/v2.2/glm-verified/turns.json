@@ -1,0 +1,24 @@
+{
+  "model": "glm",
+  "n": 3,
+  "turns": [
+    {
+      "text": "我喜歡在海邊散步，那你呢？",
+      "reply": "我比較喜歡在山裡散步，空氣比較好。",
+      "source": "GLM-4.7-Flash",
+      "ms": 11597,
+      "score": "39"
+    }
+  ],
+  "errors": [],
+  "responses": [
+    "glm-4.7-flash"
+  ],
+  "network": [
+    "POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game"
+  ],
+  "hosts": [
+    "holeinlove.github.io",
+    "heartline-chat-tw-play.kting0722.chatgpt.site"
+  ]
+}

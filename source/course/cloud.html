@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>心動頻率｜雲端對話實測</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff9f3;color:#302840;font:16px/1.66 "Segoe UI","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}a{color:#93324f;text-underline-offset:.2em}a:hover{color:#642039}button,summary{cursor:pointer;font:inherit}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #7054ba;outline-offset:4px}main,nav,footer{width:min(1152px,92%);margin:auto}nav,footer,.between{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}nav{padding:21px 0;border-bottom:1px solid #eddcd2}nav a{text-decoration:none;font-weight:650}nav a:first-child{color:#302840;font:bold 23px/1 "Trebuchet MS",sans-serif;display:flex;align-items:center;gap:8px}nav img{width:30px;height:30px}main{padding:32px 0}header{max-width:800px}p,h1,h2,h3{margin:0}h1{font-size:clamp(28px,4vw,43px);line-height:1.25;letter-spacing:-.035em;margin:5px 0 12px}h2{font-size:clamp(22px,2.6vw,31px);line-height:1.35;margin:12px 0}.sub,footer{color:#64596a}.eyebrow{color:#a23e58;font-size:14px;font-weight:700;letter-spacing:.06em}.cases{margin:26px 0 16px;display:flex;flex-wrap:wrap;gap:10px}.cases button{background:#fffefa;color:#483b4e;border:1px solid #dacac4;min-height:45px;padding:9px 18px;border-radius:13px;font-weight:650}.cases button[aria-pressed=true]{background:#543c5e;color:#fff;border-color:#543c5e}.experiment{background:#fffefc;border:1px solid #efded5;border-radius:23px;box-shadow:0 12px 32px #6e3b4710;padding:clamp(16px,3.5vw,36px)}.content{display:grid;grid-template-columns:minmax(272px,0.86fr) minmax(0,1.36fr);align-items:center;gap:clamp(20px,3.5vw,45px)}.model{display:inline-block;font-size:14px;color:#733347;background:#fbe6eb;padding:4px 10px;border-radius:8px;font-weight:650}.lines{padding:18px 0 0}.lines dt{font-size:13px;font-weight:700;color:#665872;margin:0 0 5px}.lines dd{margin:0 0 16px;padding:10px 14px;border-radius:4px 14px 14px 14px;color:#372f41;background:#f5f0fa}.lines dd:last-child{background:#fbecef}.meta{font-size:14px;color:#665872}figure{margin:0;min-width:0}figure img{display:block;max-width:100%;height:auto;width:auto;max-height:510px;object-fit:contain;margin:auto;border:1px solid #ecdcd1;border-radius:12px}figcaption{font-size:14px;text-align:center;color:#685667;margin-top:10px}details{margin-top:22px;border-top:1px solid #f0dfd8;padding-top:16px}summary{color:#83324c;font-weight:bold;padding:5px 0}ol{padding:0;list-style:none}li{padding:15px 12px;border-bottom:1px dotted #d9c9d5}li p{margin:4px 0;overflow-wrap:anywhere}li b{color:#77506b}li small{color:#6d5d70}.method{margin:26px 2px 0;padding:0 2px;font-size:15px;color:#5f5161}.method p{margin:6px 0}.method h3{color:#3b3048;font-size:18px}footer{padding:16px 0 30px;border-top:1px solid #ecdcd1;font-size:14px}
+@media(max-width:785px){.content{grid-template-columns:1fr}.cases{gap:7px}.cases button{font-size:14px;padding:8px 11px;flex:auto}main{padding:22px 0}figure img{max-height:475px}nav a:first-child{font-size:20px}nav{padding:16px 0}nav img{width:26px;height:26px}.lines{margin:0}li{padding:14px 0}}
+@media print{.experiment[hidden]{display:block!important}.experiment{margin:10px 0;box-shadow:none;break-inside:avoid}nav,.cases,footer,details{display:none}figure img{max-height:330px}}
+</style>
+</head>
+<body>
+<nav aria-label="導覽"><a href="https://holeinlove.github.io/final_project/"><img src="__ICON__" alt="">Heartline</a><a href="https://holeinlove.github.io/final_project/downloads.html">回到下載中心</a></nav>
+<main>
+<header><p class="eyebrow">心動頻率　／　雲端對話實測</p>
+<h1>角色記得你說過什麼？</h1>
+<p class="sub">從遊戲實測中挑選幾段對話。先看玩家怎麼問，再對照遊戲畫面和實際回覆。每組都能展開逐輪紀錄，瀏覽這一頁不會呼叫模型。</p></header>
+<div class="cases" role="group" aria-label="選擇測試情境">__SWITCH__</div>
+<div aria-live="polite">__EXPERIMENTS__</div>
+<section class="method"><h3>怎麼讀這些紀錄</h3><p>每一局都使用虛構設定，在 Chrome 以真實雲端模型測試。圖中保留操作介面、輸入與遊戲採用的對白。點選圖片下方的連結即可保留原始截圖。逐輪紀錄中的耗時包含連線、生成與對白播放。</p><p>模型讀取當局發言並產生文字與表情。程式另行計分與檢查回覆。若需要修正內容，逐輪紀錄會標示實際來源。服務忙碌可能會逾時或受到流量限制，多次遊玩也可能得到不同回答。</p><p><a href="https://github.com/holeinlove/final_project/blob/main/FREE-AI.md">模型選擇與資料使用說明</a>　<a href="https://github.com/holeinlove/final_project/blob/main/source/server/lib/dialogue.ts">對話提示與檢查程式</a></p></section>
+</main>
+<footer><span>Heartline 心動頻率　·　課程實測</span><a href="https://holeinlove.github.io/final_project/">開啟遊戲</a></footer>
+<script>
+const buttons=[...document.querySelectorAll('.cases button')]
+const tests=[...document.querySelectorAll('.experiment')]
+function select(i){buttons.forEach((b,n)=>{b.setAttribute('aria-pressed',String(i===n));tests[n].hidden=i!==n})}
+buttons.forEach((b,n)=>b.addEventListener('click',()=>select(n)))
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 // Chrome test profile. It never uses the player's Chrome profile or chat log.
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 const site = process.env.SITE_URL || 'http://127.0.0.1:4279/'
 const model = process.env.TEST_DEVICE || 'quality'
@@ -148,6 +148,32 @@ try {
     assert.equal(responses.length, turns.length)
     if (model === 'glm') assert.ok(responses.every((id) => id === 'glm-4.7-flash'))
     assert.ok([...hosts].every((h) => h === gateway || h === new URL(site).host))
+    if (await p.getByTestId('leave').isVisible()) {
+      await click('leave')
+      await click('settle')
+    }
+    await p.getByTestId('result').waitFor()
+    await snap('summary')
+    const download = p.waitForEvent('download')
+    await p.getByRole('button', { name: '下載紀錄' }).click()
+    const log = JSON.parse(await readFile(await (await download).path(), 'utf8'))
+    assert.equal(log.mode, 'live')
+    assert.equal(log.logs.length, turns.length)
+    assert.deepEqual(
+      log.logs.map((row) => row.text),
+      turns.map((row) => row.text),
+    )
+    assert.deepEqual(
+      log.logs.map((row) => row.messages.join(' ')),
+      turns.map((row) => row.reply),
+    )
+    assert.deepEqual(
+      log.logs.map((row) => row.modelId),
+      responses,
+    )
+    assert.doesNotMatch(JSON.stringify(log), /SESSION_SECRET|ZAI_API_KEY|chat_API|Authorization|"token":/i)
+    assert.ok(network.every((q) => q === 'POST ' + gateway + '/heartline/game'))
+    console.log('Verified result, actual models and player transcript, score', log.score)
   } else assert.deepEqual(network, [])
   assert.deepEqual(errors, [])
 } finally {

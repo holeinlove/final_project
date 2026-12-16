@@ -20,6 +20,7 @@ const escape = (text) =>
     .replaceAll('"', '&quot;')
 const site = url(cfg.site) || 'http://127.0.0.1:4173/'
 const film = url(cfg.youtube, true)
+const duration = escape(cfg.duration || '1 分 42 秒')
 const names = ['陳宇哲', '林子翔', '許芷晴', '沈若曦']
 const data = json('docs/evidence/local-runs.json')
 assert.equal(data.length, 4)
@@ -45,7 +46,7 @@ const two = (visual, text, cls = '') =>
 pages.push(`<article class="cover"><div class="intro"><div><strong>Heartline</strong>
 <h1>心動頻率</h1><p>線上聊天模擬攻略傳</p></div>
 <div class="links"><b>生成式 AI 期末專案${cfg.author ? '　' + escape(cfg.author) : ''}</b>
-<div>${film ? link(film, 'YouTube 影片，1 分 42 秒') : '1 分 42 秒示範影片隨附於專案資料夾'}</div>
+<div>${film ? link(film, 'YouTube 影片，' + duration) : duration + '示範影片隨附於專案資料夾'}</div>
 <div>${link(site, cfg.site ? '開啟網頁遊戲' : '開啟本機遊戲')}　${link(site + '#studio', '角色劇場')}</div>
 ${film && cfg.site ? '' : '<small>課程草稿，尚缺' + [!film ? 'YouTube 連結' : '', !cfg.site ? '公開網站連結' : ''].filter(Boolean).join('及') + '</small>'}
 </div></div><img src="art/cast.png" class="coverpic" alt="四人造型概念圖"></article>`)
@@ -201,7 +202,7 @@ head(
       note('如何確認同學能開？', '使用全新的瀏覽器工作階段，完成四人通關、重玩、八回合修正測試及檔案下載。'),
       note(
         '體驗及查核',
-        link(site, '遊戲首頁') +
+        link(site + 'Heartline-cloud.html', '雲端實測') +
           '　' +
           link(site + 'downloads.html', '下載中心') +
           '<br>' +
@@ -225,7 +226,7 @@ head(
       ),
       note(
         '還要怎麼驗證？',
-        '小模型有時會答非所問。未來可請不同使用者評閱同一句對話，再比較哪些教練建議真的有幫助。分數只適用於遊戲，不能推斷真人的心意或同意。',
+        '玩家只說拍到貓，模型卻補了「專注的眼神」。下一步請不同玩家標註誤解，再比較修正有沒有幫助。分數不能推斷真人的心意或同意。',
       ),
     ),
   ),

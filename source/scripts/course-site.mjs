@@ -165,7 +165,102 @@ for (const [name, n] of [
   for (const item of ['turns.json', 'options.png', 'turn-2.png', 'turn-5.png', 'turn-' + n + '.png'])
     copy(dir + item, 'evidence/v2.2/' + name + '/' + item)
 }
-const version = '2.2'
+
+// Only reviewed fictional game sessions enter this document. Do not enumerate
+// the QA directory: it also contains failure traces for local diagnosis.
+const experiments = [
+  [
+    'gemini',
+    '收禮人',
+    '藍色圍巾是買給誰的？',
+    '許芷晴',
+    5,
+    8,
+    '玩家聊起市集，第三輪提到禮物，接著討論天氣。第五輪再問，角色仍記得妹妹和藍色圍巾。',
+  ],
+  [
+    'pet',
+    '更正名字',
+    '海鹽還是海苔？',
+    '沈若曦',
+    5,
+    6,
+    '先說貓叫海鹽，第三輪更正為海苔，第四輪轉聊二手書店。第五輪再問，角色採用了更正後的名字。',
+  ],
+  [
+    'camera',
+    '傾聽練習',
+    '玩家只想分享，不需要建議',
+    '林子翔',
+    5,
+    5,
+    '玩家從街拍鏡頭聊到夜市光線。當玩家說先別給建議，角色就停下技術解說。不過「專注的眼神」是模型想像的細節，玩家並沒有描述小貓的眼神。',
+  ],
+  [
+    'glm-verified',
+    'GLM 試玩',
+    '同樣喜歡散步，想去哪裡？',
+    '沈若曦',
+    1,
+    1,
+    '玩家在公開版手動選擇 GLM-4.7-Flash，提到自己喜歡在海邊散步，角色也分享了自己的偏好。這是獨立試玩，沒有比較兩個模型的輸贏。',
+  ],
+]
+const htmlText = (v) =>
+  String(v).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+const switches = []
+const examples = []
+for (const [index, [name, title, heading, npc, which, count, description]] of experiments.entries()) {
+  const dir = 'docs/evidence/cloud-ai/' + name + '/'
+  const record = read(dir + 'turns.json')
+  safe(record)
+  const log = JSON.parse(record)
+  assert.equal(log.turns.length, count)
+  assert.equal(log.errors.length, 0)
+  assert.ok(
+    log.responses.length === count &&
+      log.responses.every((x) =>
+        /^(?:gemini-3\.5-flash-lite|gemini-3\.8-flash|gemini-4-hydrogen|gemini-3\.6-flash|glm-4\.7-flash)$/.test(
+          x,
+        ),
+      ),
+  )
+  assert.ok(
+    log.network.every((x) => x === 'POST heartline-chat-tw-play.kting0722.chatgpt.site/heartline/game'),
+  )
+  assert.doesNotMatch(record, /token|credential|clientId|authorization|api_key/i)
+  const focus = log.turns[which - 1]
+  const shot = 'turn-' + which + '.png'
+  const label = 'cloud-' + name
+  for (const entry of ['turns.json', 'options.png', shot])
+    copy(dir + entry, 'evidence/v2.2/' + name + '/' + entry)
+  const table = log.turns
+    .map(
+      (row, n) =>
+        `<li><small>第 ${n + 1} 輪　·　${htmlText(row.source)}　·　${(row.ms / 1000).toFixed(1)} 秒</small><p><b>玩家　</b>${htmlText(row.text)}</p><p><b>${npc}　</b>${htmlText(row.reply)}</p></li>`,
+    )
+    .join('')
+  switches.push(
+    `<button type="button" aria-pressed="${index === 0}" aria-controls="${label}">${title}</button>`,
+  )
+  examples.push(`<article class="experiment" id="${label}" ${index ? 'hidden' : ''}><div class="content"><div>
+ <span class="model">${htmlText(focus.source)}</span><h2>${heading}</h2><p>${description}</p>
+ <dl class="lines"><dt>玩家的輸入</dt><dd>${htmlText(focus.text)}</dd><dt>${npc}的回覆</dt><dd>${htmlText(focus.reply)}</dd></dl>
+ <p class="meta">第 ${which} 輪　·　等候 ${(focus.ms / 1000).toFixed(1)} 秒　·　這輪結束時 ${htmlText(focus.score)} 分</p>
+ </div><figure><img src="${image(dir + shot)}" alt="${npc}第 ${which} 輪的真實遊戲截圖"><figcaption><a href="#" download="Heartline-${name}.png">下載完整截圖</a></figcaption></figure></div>
+ <details><summary>查看這局的 ${count} 輪輸入與回覆</summary><ol>${table}</ol></details></article>`)
+}
+const cloudPage = read('course/cloud.html')
+  .replace('__ICON__', image('public/heart.svg'))
+  .replace('__SWITCH__', () => switches.join(''))
+  .replace('__EXPERIMENTS__', () => examples.join(''))
+  .replace(
+    'const buttons=',
+    "for(const link of document.querySelectorAll('figcaption a'))link.href=link.closest('figure').querySelector('img').src\nconst buttons=",
+  )
+safe(cloudPage)
+save('Heartline-cloud.html', cloudPage)
+const version = '2.2.1'
 const download = read('course/downloads.html')
 save('downloads.html', download)
 for (const f of [

@@ -1,7 +1,8 @@
 import { cues, help, guard, observation } from './coach'
 import { type State, type Output, type Tag, values, norm } from './rules'
 import { cast } from '../../shared/data'
-import { choose, voice, alreadySaid, repairTurn, thread, topicLine, fingerprint } from './threads'
+import { repairTurn } from './repair'
+import { choose, voice, alreadySaid, thread, topicLine, fingerprint } from './threads'
 import { groundedMessages } from './recall'
 import { boundaryReply } from './boundary'
 

@@ -1,7 +1,6 @@
 // Shared by the no-network practice mode and the live correction guard.
 // Track the player's thread, not the order of interests on a profile card.
 import { norm, type State } from './rules'
-import type { Mood } from '../../shared/data'
 
 type Topic = {
   name: string
@@ -406,8 +405,32 @@ export const topics: Record<string, Topic> = {
 export type Feedback = 'switch' | 'repeat' | 'miss' | 'lost' | 'distrust' | 'ignored' | ''
 export function feedback(text: string): Feedback {
   const t = norm(text)
+  // Ordinary stories about another person, an object, a hobby, or a
+  // device are not feedback about the NPC's most recent reply.
   if (
-    /(不要|不用|別|別再|不要再|能不能不要).{0,4}(換|跳|轉移|岔開)|跳(到|題|話|來)|換來換去|轉移(焦點|話題)|(突然|忽然|怎麼|為什麼|為何|幹嘛|老是|怎又|又在|一直|亂).{0,7}(電影了|換題|換話|扯到|岔|轉到|跳|扯|聊到|講到|提到|說到|跑去)|前言不對後語|話題.{0,4}(飄|跳|偏|飛|亂|變|轉|換)|離題|跑題|無關|有什麼關[係系]|關[連聯]在哪/.test(
+    !/你剛|妳剛|你一直|妳一直|話題|你又|妳又|你怎麼|妳怎麼|你沒|妳沒/.test(t) &&
+    (/(?:貓|狗|身體|天氣|手機|電腦|相機|螢幕|網路|耳機|聲音|同事|朋友|家人|味道|顏色|室友|遊戲|機器|筆電).{0,8}(?:當機|怪怪的|重複|聽錯|誤會我|有點怪|不理我|忽略我|跳針|卡住了嗎)/.test(
+      t,
+    ) ||
+      /有在聽(?:什麼|哪|音樂|歌|團|podcast|爵士)|(?:剛剛|剛才)說過(?:你|妳|我|他|她|牠|要|想|喜歡|有|會|明天)|(?:單曲|一直|重複)(?:循環|重播)(?:這首|那首|音樂|那段影片)|(?:重複|說過)(?:練習|動作|測試|的歌)/.test(
+        t,
+      ))
+  )
+    return ''
+  if (
+    /(?:你|妳).{0,5}(?:只顧|只會|只|光|一直)(?:在|管|顧著|顧)?(?:說|講|聊)(?:你|妳|你們)?自己|(?:你|妳).{0,4}自說自話|(?:你|妳).{0,6}(?:沒有|沒|不)(?:在)?(?:聽我|理我|看我(?:傳|寫|說)|回我的|接我)|(?:我的|我剛才的)(?:訊息|那一句|那句)(?:呢|你有看到|妳有看到)/.test(
+      t,
+    )
+  )
+    return 'ignored'
+  if (
+    /(?:不接|沒接|接不上|不看)(?:上)?(?:前文|上下文|上文|上一句)|(?:回覆|回復|答的|對話).{0,4}(?:不相關|不連貫|沒關係|不搭)/.test(
+      t,
+    )
+  )
+    return 'lost'
+  if (
+    /(不要|不用|別|別再|不要再|能不能不要).{0,4}(換|跳|轉移|岔開)|跳(到|題|話|來)|換來換去|轉移(焦點|話題)|(突然|忽然|怎麼|為什麼|為何|幹嘛|老是|怎又|又在|一直|亂).{0,7}(電影了|換題|換話|扯到|岔|轉到|跳(?!舞|繩|傘|水|躍|高|遠)|扯|聊到|講到|提到|說到|跑去)|前言不對後語|話題.{0,4}(飄|跳|偏|飛|亂|變|轉|換)|離題|跑題|無關|有什麼關[係系]|關[連聯]在哪/.test(
       t,
     )
   )
@@ -419,10 +442,14 @@ export function feedback(text: string): Feedback {
     !/重[複覆](播放|聽|刷|看|打)|講一遍給我|請重[複覆]一次/.test(t)
   )
     return 'repeat'
-  if (/漏掉.{0,3}我|漏了我|忽略我|漏看|沒看到我|我的問題呢|有在聽|不理我|沒聽我|漏掉我的/.test(t))
+  if (
+    /漏掉.{0,3}我|漏了我|忽略我|漏看|沒看到我|我(?:剛才|剛剛|之前|上面)?的問題呢|有在聽(?!什麼|哪|音樂|歌|團|podcast|爵士)|不理我|沒聽我|漏掉我的/.test(
+      t,
+    )
+  )
     return 'ignored'
   if (
-    /答非所問|沒(有)?(正面)?回(答|覆)|沒(有)?(聽|看)懂|聽錯|誤會我|不是(問|在說|這個意思|這樣|那個|這件事)|我(是|在|是在)問|搞錯|弄錯|看錯|不對吧|不相干|接不起來|雞同鴨講|你在講啥|妳在講啥|到底在(幹嘛|說|講)|在說什麼|重講|講清楚|你在供三小|聽不懂|想表達什麼|什麼意思|講人話/.test(
+    /答非所問|沒(有)?(正面)?回(答|覆)|沒(有)?(聽|看)懂|聽錯|誤會我|不是(問|在說|這個意思|這樣|那個|這件事)|我(是|在|是在)問|我問的是|你沒接到|妳沒接到|搞錯|弄錯|看錯|不對吧|不相干|接不起來|雞同鴨講|你在講啥|妳在講啥|到底在(幹嘛|說|講)|在說什麼|重講|講清楚|你在供三小|聽不懂|想表達什麼|什麼意思|講人話/.test(
       t,
     )
   )
@@ -552,92 +579,4 @@ export function topicLine(s: State, t: Topic, text: string, acceptQuestion = tru
   const preferred =
     !acceptQuestion || prev?.includes('？') ? remaining.filter((x) => !x?.includes('？')) : remaining
   return choose(s, preferred) || choose(s, remaining)
-}
-
-function repairClue(key: string, history: string[]) {
-  const prior = history.slice(-6).join(' ')
-  if (key === 'market' && /貴|預算|錢包|買不起|買不下|荷包/.test(prior))
-    return '剛剛在說逛市集時，喜歡的東西又偏偏太貴。'
-  if (key === 'market' && /繞|選|挑|猶豫/.test(prior)) return '你剛剛提到逛市集要來回挑好久。'
-  if (key === 'games' && /卡關|卡在|很難|打不贏/.test(prior)) return '你剛才說打遊戲卡關的事，我有聽到。'
-  if (key === 'photo' && /光線|光影|逆光/.test(prior)) return '說回剛剛那張照片的光線。'
-  if (key === 'sea' && /夕陽|日落/.test(prior)) return '我們剛在講海邊的夕陽。'
-  return ''
-}
-export function repairTurn(s: State, text: string): { messages: string[]; emotion: Mood } | undefined {
-  const { subject, act, key, recent, explicit } = thread(s, text)
-  if (!act || act === 'switch') return
-  const last = s.logs.at(-1)
-  const lastRepair = last && ['ignored', 'lost', 'repeat', 'miss', 'distrust'].includes(feedback(last.text))
-  const prefix = {
-    lost: [
-      '呃，我剛剛扯遠了。',
-      '欸，我跳太快了，抱歉。',
-      '啊對，我剛跑題了啦，拉回來！',
-      '我把話題帶偏了，抱歉。',
-    ],
-    repeat: [
-      '對耶，剛剛講過了。',
-      '我也發現了，剛才像在重播。',
-      '欸對，我竟然又說了一次。',
-      '嗯，我剛剛在繞圈子了。',
-    ],
-    ignored: [
-      '我漏接了你的話，抱歉。',
-      '我剛剛只顧著自己講了。',
-      '沒有要忽略你啦，剛是我沒接好。',
-      '對不起，讓你覺得被晾在一邊了。',
-    ],
-    miss: [
-      '喔，原來是我看錯了。',
-      '等等，我好像聽歪了。',
-      '啊，我剛剛會錯意了。',
-      '抱歉，我剛沒有接到你的意思。',
-    ],
-    distrust: [
-      '我剛剛確實沒講清楚。',
-      '我剛回得有點亂，重新來。',
-      '我前面講得太亂了，難怪你傻眼。',
-      '讓你覺得很難接話了吧。',
-    ],
-  }[act]
-  const recentComplaints = s.logs
-    .slice(-3)
-    .filter((l) => feedback(l.text) && feedback(l.text) !== 'switch').length
-  if (!explicit && (act === 'ignored' || act === 'distrust' || (lastRepair && recentComplaints >= 2))) {
-    const short = choose(s, [
-      voice(s, prefix),
-      act === 'lost' && subject ? '是，我們原本在聊' + subject.name + '。我先停一下，讓你接著說。' : '',
-      '我先不插話了，你慢慢說。',
-      '你提醒過我了，抱歉剛才沒聽進去。',
-      '我想先弄清楚你在意的是哪一段。',
-      '我先停一下，讓你把話說完。',
-    ])
-    if (short)
-      return { messages: [short], emotion: act === 'ignored' || act === 'distrust' ? 'sad' : 'neutral' }
-  }
-  const first = choose(s, [
-    voice(s, prefix),
-    ...(lastRepair ? ['我先聽你說完。', '先不搶話了。'] : ['抱歉，我剛剛沒抓到重點。']),
-  ])
-  const cue = subject ? repairClue(key, recent) : ''
-  const earlier = recent.filter((x) => !feedback(x))
-  const question = earlier
-    .slice()
-    .reverse()
-    .find((x) => /嗎|怎麼|為什麼|多少|哪|什麼|[?？]/.test(x))
-  const focus = explicit ? text : question || earlier.at(-1) || ''
-  const second = choose(s, [
-    !explicit ? cue : '',
-    !explicit && recentComplaints && subject ? '你是想接著說' + subject.name + '，對嗎？' : '',
-    subject ? topicLine(s, subject, focus, false) : '',
-    subject ? '先說回' + subject.name + '。你希望我先回答哪一段？' : '',
-    '你願意再說一次最想讓我知道的那句嗎？',
-    '剛才的問題我想好好回你。',
-    '我先不猜你想表達什麼了。',
-  ])
-  return {
-    messages: [first, second].filter((x): x is string => !!x),
-    emotion: act === 'distrust' || act === 'ignored' ? 'sad' : lastRepair ? 'neutral' : 'shy',
-  }
 }
