@@ -20,9 +20,15 @@ export function cues(s: State, text: string) {
   const ask = match(/[?？]|為什麼|什麼|哪裡|怎麼|會不會|要不要|嗎|呢$|如何|幾點/)
   const affection = match(/心動|想你|想妳|喜歡你|喜歡妳|有點暈|心跳|浪漫|愛你|愛妳/)
   const compliment = match(/漂亮|好美|好看|很正|好正|很帥|好帥|可愛|好甜/)
-  const invite = match(
-    /有空一起|一起去|要不要.{0,10}(看|吃|逛|喝|去|散步)|約你|約妳|一起.{0,6}(喝|逛|散步|去|吃飯)|出來玩|見個面/,
-  )
+  // Quoting a past outing or asking who accompanied someone is not an
+  // invitation. Re-evaluate each clause so a new request is still detected.
+  const invite = t.split(/[。!?，,;；\n]/).some((part) => {
+    if (/約[你妳]|有空一起|要不要.{0,10}(看|吃|逛|喝|去|散步)|出來玩|見個面/.test(part)) return true
+    if (!/一起.{0,6}(喝|逛|散步|去|吃飯)/.test(part)) return false
+    return !/(?:跟|和|與|陪)(?:誰|哪位|哪個人|朋友|同學|室友|家人|同事|哥哥|姊姊|姐姐|弟弟|妹妹|爸媽|媽媽|爸爸).{0,4}一起|誰.{0,4}一起去|一起去(?:過|了)|記得.{0,15}一起去的/.test(
+      part,
+    )
+  })
   const ok = match(
     /不用急|慢慢來|不急|先忙|你先休息|妳先休息|不勉強|沒關係|沒關系|不方便|不想說|尊重|有空再|空間|再聊|別有壓力|不用秒回|不用報備|好好休息|不需要回|不用回|不用馬上|不打擾|改天再|先去休息/,
   )

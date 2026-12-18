@@ -25,6 +25,7 @@ import {
   type Mood,
 } from '../../shared/data'
 import { PlayClock } from '../clock'
+import { TypingQueue } from '../typing'
 import { request, ApiIssue } from '../http'
 const props = defineProps<{
   initial: PublicState
@@ -64,6 +65,7 @@ const error = ref(''),
   finishing = ref(false)
 const confirmExit = ref(false),
   typing = ref(false),
+  slowReply = ref(false),
   read = ref(false)
 const expire = computed(() => Math.max(0, props.options.seconds - Math.floor(elapsed.value / 1000)))
 const activeEvent = computed(() => state.value.event && phase.value === 'ready')
@@ -80,6 +82,9 @@ let killed = false,
   waitId = 0,
   resolveSleep: (() => void) | undefined
 let audio: AudioContext | undefined
+let inFlight: AbortController | undefined
+let playback: TypingQueue | undefined
+let waitingSince = 0
 function tone() {
   if (!props.sound || !audio || audio.state !== 'running') return
   const wave = audio.createOscillator(),
@@ -107,6 +112,7 @@ function push(side: 'me' | 'them', text: string) {
   void scrollDown()
 }
 function tick() {
+  slowReply.value = !!waitingSince && typing.value && Date.now() - waitingSince >= 6000
   retrySeconds.value = Math.max(0, Math.ceil((retryAt.value - Date.now()) / 1000))
   if (phase.value !== 'ready') return
   const snap = clock.read()
@@ -114,7 +120,7 @@ function tick() {
   elapsed.value = snap.elapsed
   if (left.value <= 0) void finish()
 }
-async function showMessages(messages: string[], opening = false) {
+async function showMessages(messages: string[], opening = false, queue?: TypingQueue) {
   typing.value = !!messages.length
   await scrollDown()
   if (opening && messages.length) await delay(410)
@@ -127,13 +133,20 @@ async function showMessages(messages: string[], opening = false) {
     seq.value++
     delta.value = r.delta
     visibleScore.value = state.value.score
-    tone()
+    if (!queue) tone()
   }
-  for (let i = 0; i < messages.length; i++) {
-    if (i > 0) await delay(335)
+  if (queue) {
+    await queue.finish(messages)
     if (killed) return
-    if (i === messages.length - 1) typing.value = false
-    push('them', messages[i])
+    typing.value = false
+  } else {
+    // Preset practice and the opening line have no provider stream.
+    for (let i = 0; i < messages.length; i++) {
+      if (i > 0) await delay(335)
+      if (killed) return
+      if (i === messages.length - 1) typing.value = false
+      push('them', messages[i])
+    }
   }
   read.value = false
   await nextTick()
@@ -161,6 +174,10 @@ function issue(e: unknown) {
   retryAt.value = Date.now() + problem.retry * 1000
   dead.value = problem.status === 410 || problem.status === 409
   phase.value = 'error'
+  if (pending && !finishing.value) {
+    draft.value = pending.text
+    resize()
+  }
   typing.value = false
   read.value = false
   tick()
@@ -204,23 +221,59 @@ async function send(retry = false) {
   error.value = ''
   phase.value = 'pending'
   tries.value++
+  // The immutable pending turn retains the exact text and id for a retry.
+  draft.value = ''
+  resize()
   delta.value = null
   read.value = true
   typing.value = true
   const started = Date.now()
+  const controller = new AbortController()
+  inFlight = controller
+  const queue =
+    props.mode === 'live'
+      ? new TypingQueue(
+          (text) => {
+            if (killed) return
+            if (waitingSince) waitingSince = Date.now()
+            slowReply.value = false
+            push('them', text)
+            tone()
+          },
+          (count) => {
+            if (killed) return
+            lines.value.splice(-count)
+            void scrollDown()
+          },
+        )
+      : undefined
+  playback = queue
+  waitingSince = queue ? started : 0
+  slowReply.value = false
   void scrollDown()
   try {
-    const result = await request<PublicState>({ op: 'turn', ...pending! })
+    const result = await request<PublicState>(
+      { op: 'turn', ...pending! },
+      queue ? { signal: controller.signal, preview: (parts) => queue.update(parts) } : undefined,
+    )
     if (killed) return
-    const min = props.mode === 'demo' ? 590 : 370
-    if (Date.now() - started < min) await delay(min - (Date.now() - started))
+    waitingSince = 0
+    slowReply.value = false
+    if (!result.reply?.messages?.length) throw new ApiIssue('沒有收到完整回覆，已暫停計時。', 502, 0)
+    const rest = 590 - (Date.now() - started)
+    if (!queue && rest > 0) await delay(rest)
     if (killed) return
-    draft.value = ''
-    resize()
     state.value = result
-    await showMessages(result.reply!.messages)
+    await showMessages(result.reply.messages, false, queue)
   } catch (e) {
+    queue?.cancel()
     if (!killed) issue(e)
+  } finally {
+    if (controller === inFlight) {
+      waitingSince = 0
+      playback = undefined
+      inFlight = undefined
+    }
   }
 }
 function resize() {
@@ -288,6 +341,8 @@ onBeforeUnmount(() => {
   shell?.style.removeProperty('height')
   shell?.classList.remove('keyboard-open')
   killed = true
+  inFlight?.abort()
+  playback?.cancel()
   clearInterval(timer.value)
   clearTimeout(waitId)
   resolveSleep?.()
@@ -352,17 +407,19 @@ onBeforeUnmount(() => {
             </div>
             <div>
               <b>{{ person.name }}</b>
-              <p>
-                {{
-                  mode === 'demo'
-                    ? '預設示範，不是即時 AI'
-                    : state.reply?.responseSource && state.reply.responseSource !== 'AI'
-                      ? '本句由規則處理 · ' + state.reply.responseSource
-                      : props.usesCloud
-                        ? actualModel
-                        : 'AI 虛構角色'
-                }}
-                <span v-if="typing">· 正在輸入</span>
+              <p role="status" aria-live="polite">
+                <span v-if="typing" data-testid="typing">對方正在輸入中...</span>
+                <template v-else>
+                  {{
+                    mode === 'demo'
+                      ? '預設示範，不是即時 AI'
+                      : state.reply?.responseSource && state.reply.responseSource !== 'AI'
+                        ? '本句由規則處理 · ' + state.reply.responseSource
+                        : props.usesCloud
+                          ? actualModel
+                          : 'AI 虛構角色'
+                  }}
+                </template>
               </p>
             </div>
           </button>
@@ -389,6 +446,7 @@ onBeforeUnmount(() => {
               <i />
               <i />
             </div>
+            <span v-if="slowReply" class="read" role="status">還在等回覆，計時已暫停</span>
           </div>
           <div v-if="state.finish && !typing" class="matched">本局完成，正在整理對話…</div>
         </div>

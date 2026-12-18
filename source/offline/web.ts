@@ -3,6 +3,7 @@
 import { ApiIssue, request as run, serviceInfo as offline } from './transport'
 import { currentModel, hosted, infer, isWeb } from './engine'
 import { converse } from '../server/lib/dialogue'
+import type { TurnStream } from '../shared/bubbles'
 export { ApiIssue }
 export async function serviceInfo() {
   return isWeb ? { available: true, model: '', provider: 'web' } : offline()
@@ -10,14 +11,14 @@ export async function serviceInfo() {
 let cloud = false
 let previousRequest = ''
 let deviceAttempts = 0
-export async function request<T>(payload: object): Promise<T> {
+export async function request<T>(payload: object, stream?: TurnStream): Promise<T> {
   if ('op' in payload && payload.op === 'start' && 'mode' in payload) {
     previousRequest = ''
     deviceAttempts = 0
     cloud = payload.mode === 'live' && !!currentModel()?.destination
     if (payload.mode === 'live' && !currentModel()) throw new ApiIssue('請先選擇聊天模型。', 410, 0)
   }
-  if (cloud) return hosted<T>(payload)
+  if (cloud) return hosted<T>(payload, stream)
   try {
     return await run<T>(
       payload,

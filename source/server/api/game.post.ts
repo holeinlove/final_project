@@ -5,6 +5,8 @@ import { config, AiError } from '../lib/provider'
 import { respond } from '../lib/turn'
 import { seal, unseal, Once } from '../lib/seal'
 import type { PublicState } from '../../shared/data'
+import type { Preview } from '../../shared/bubbles'
+import { eventType, streamTurn } from '../lib/events'
 
 const once = new Once<PublicState>()
 const rates = new Map<string, number[]>()
@@ -45,20 +47,39 @@ export default defineEventHandler(async (event) => {
     if (b.op === 'end') return report(s, b.elapsed)
     if (s.finish || s.logs.length + 1 !== b.turn || b.elapsed >= s.remaining)
       throw new AiError(409, '回合不符或時間已到，請結算本局。')
-    return await once.perform(s.sid + ':' + b.turn, b.id + ':' + b.text, async () => {
-      if (s.mode === 'live') check('ai-' + ip, config()?.type === 'groq' ? 8 : 28)
-      const next = await respond(s, b.text, b.elapsed)
-      return reveal(next, seal(next))
-    })
+    const run = (preview?: Preview) =>
+      once.perform(s.sid + ':' + b.turn, b.id + ':' + b.text, async () => {
+        if (s.mode === 'live') check('ai-' + ip, config()?.type === 'groq' ? 8 : 28)
+        const next = await respond(s, b.text, b.elapsed, undefined, preview)
+        return reveal(next, seal(next))
+      })
+    if (s.mode === 'live' && getHeader(event, 'accept')?.includes('text/event-stream')) {
+      setResponseHeader(event, 'Content-Type', eventType)
+      setResponseHeader(event, 'Cache-Control', 'private, no-store, no-transform')
+      return sendStream(
+        event,
+        streamTurn(async (preview) => {
+          try {
+            return { data: await run(preview) }
+          } catch (e) {
+            const issue = failure(e)
+            return { status: issue.status, data: { error: issue.message, retry: issue.retry } }
+          }
+        }),
+      )
+    }
+    return await run()
   } catch (e) {
-    const issue =
-      e instanceof AiError
-        ? e
-        : (e as Error)?.message === 'conflict'
-          ? new AiError(409, '此回合已經送出。')
-          : new AiError(400, '資料無效，請重試。')
+    const issue = failure(e)
     if (issue.retry) setResponseHeader(event, 'Retry-After', issue.retry)
     setResponseStatus(event, issue.status)
     return { error: issue.message, retry: issue.retry }
   }
 })
+
+function failure(e: unknown) {
+  if (e instanceof AiError) return e
+  return e instanceof Error && e.message === 'conflict'
+    ? new AiError(409, '此回合已經送出。')
+    : new AiError(400, '資料無效，請重試。')
+}

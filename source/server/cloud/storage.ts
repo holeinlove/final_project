@@ -108,7 +108,7 @@ export async function claim(db: Database, slot: string, hash: string) {
     .prepare(
       'INSERT INTO hl_receipts(slot,digest,expires) VALUES(?,?,?) ON CONFLICT(slot) DO UPDATE SET digest=excluded.digest,expires=excluded.expires,ciphertext=NULL WHERE expires<=? RETURNING slot',
     )
-    .bind(slot, hash, now() + 32, now())
+    .bind(slot, hash, now() + 90, now())
     .first()
   if (fresh) return null
   const item = await db

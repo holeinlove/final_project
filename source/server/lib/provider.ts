@@ -2,6 +2,9 @@ import * as OpenCC from 'opencc-js/cn2t'
 import { z } from 'zod'
 import { emotions, gestures } from '../../shared/data'
 import { prompt } from './actor'
+import { readCompletion, refused } from './modelStream'
+import { idleMs, turnMs, watchdog } from '../../shared/stream'
+import type { Preview } from '../../shared/bubbles'
 import { values, type Tag, type Output, type State } from './rules'
 const traditional = OpenCC.Converter({ from: 'cn', to: 'tw' })
 const labelKeys = Object.keys(values) as [Tag, ...Tag[]]
@@ -149,6 +152,7 @@ export function requestData(
 ) {
   return {
     model: cfg.model,
+    stream: true,
     messages: prompt(s, text, cue),
     temperature: 0.62,
     ...(cfg.type === 'local'
@@ -173,16 +177,18 @@ export async function generate(
   cue = '',
   trace?: (r: object) => void,
   transport: typeof fetch = fetch,
+  preview?: Preview,
 ): Promise<Output> {
   const c = config()
   if (!c) throw new AiError(503, '目前沒有啟用模型，請改用示範模式。')
   const req = requestData(s, text, cue, c)
+  const ctrl = watchdog(idleMs, turnMs)
   try {
     const response = await transport(c.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(c.key ? { Authorization: 'Bearer ' + c.key } : {}) },
       body: JSON.stringify(req),
-      signal: AbortSignal.timeout(20000),
+      signal: ctrl.signal,
     })
     if (response.status === 429) {
       const raw = response.headers.get('Retry-After') || '15'
@@ -190,7 +196,16 @@ export async function generate(
       throw new AiError(429, '模型使用額度暫時受限。', Math.max(1, seconds))
     }
     if (!response.ok) throw new AiError(503, '模型目前無法回覆，已保留訊息。')
-    const raw = (await response.json()).choices?.[0]?.message?.content
+    const packet = await readCompletion(
+      response,
+      ctrl.pulse,
+      'messages',
+      preview && ((parts) => preview(parts.map((line) => traditional(line)))),
+    )
+    if (refused(packet)) throw new AiError(422, '這段訊息無法由模型處理。')
+    const raw = packet.choices?.[0]?.message?.content
+    if (typeof raw !== 'string' || packet.choices?.[0]?.finish_reason === 'length')
+      throw new AiError(502, '模型回覆不完整，沒有扣除回合。')
     trace?.({ request: req, raw })
     return decode(
       raw,
@@ -199,7 +214,10 @@ export async function generate(
     )
   } catch (e) {
     if (e instanceof AiError) throw e
-    if ((e as Error).name === 'TimeoutError') throw new AiError(504, '等候模型超過 20 秒，已暫停計時。')
+    if (ctrl.signal.aborted || (e as Error).name === 'TimeoutError')
+      throw new AiError(504, '模型暫時沒有回應，已暫停計時。')
     throw new AiError(503, '暫時連不上模型，請稍後再試。')
+  } finally {
+    ctrl.close()
   }
 }

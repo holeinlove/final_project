@@ -9,6 +9,7 @@ const model = process.env.TEST_DEVICE || 'quality'
 const cloud = ['cloud', 'glm'].includes(model)
 const gateway = 'heartline-chat-tw-play.kting0722.chatgpt.site'
 const responses = []
+
 const n = Number(process.env.TEST_NPC ?? 2)
 const folder = process.env.EVIDENCE_DIR || 'docs/evidence/device-' + model
 const ask = process.env.TEST_LINES
@@ -56,13 +57,62 @@ browser.on('request', (q) => {
   if (started && !pathname.startsWith('/cdn-cgi/'))
     network.push(q.method() + ' ' + host + pathname.slice(0, 60))
 })
-p.on('response', (r) => {
-  const { host, pathname } = new URL(r.url())
-  if (host === gateway && pathname === '/heartline/game') {
-    const used = r.headers()['x-heartline-model']
-    if (used) responses.push(used)
-  }
-})
+// Chrome can discard a streaming response body before CDP r.text() reads
+// it. Observe frame timing on a cloned stream inside this isolated QA page.
+// Keep only model labels, event counts and timings, never an opaque receipt.
+if (cloud)
+  await p.addInitScript((gateway) => {
+    window.qaReads = []
+    const original = window.fetch.bind(window)
+    window.fetch = async (...args) => {
+      const start = performance.now()
+      const response = await original(...args)
+      if (
+        String(args[0]) !== 'https://' + gateway + '/heartline/game' ||
+        !response.headers.get('content-type')?.includes('text/event-stream')
+      )
+        return response
+      const copy = response.clone()
+      window.qaReads.push(
+        (async () => {
+          const reader = copy.body.getReader(),
+            decoder = new TextDecoder()
+          let buffer = '',
+            previews = 0,
+            first = 0
+          for (;;) {
+            const { done, value } = await reader.read()
+            if (done) break
+            buffer += decoder.decode(value, { stream: true })
+            const lines = buffer.split(/\r?\n/)
+            buffer = lines.pop()
+            for (const line of lines) {
+              if (!line.startsWith('data: ')) continue
+              const e = JSON.parse(line.slice(6))
+              const ms = Math.round(performance.now() - start)
+              if (e.type === 'preview' && e.messages.length) {
+                previews++
+                first ||= ms
+              }
+              if (e.type === 'done') {
+                void reader.cancel().catch(() => {})
+                return {
+                  previews,
+                  first,
+                  done: ms,
+                  model: e.data.reply?.modelId,
+                  bubbles: e.data.reply?.messages.length,
+                }
+              }
+              if (e.type === 'error') return { status: e.status }
+            }
+          }
+          return { incomplete: true }
+        })().catch(() => ({ incomplete: true })),
+      )
+      return response
+    }
+  }, gateway)
 const click = (id) => p.getByTestId(id).click()
 const snap = async (name) => {
   await p.waitForTimeout(260)
@@ -112,7 +162,7 @@ try {
     const before = Date.now()
     await click('send')
     await p.locator('.line.me').nth(i).waitFor()
-    await input.or(issue).or(report).first().waitFor()
+    await input.or(issue).or(report).first().waitFor({ timeout: 95000 })
     if (await issue.isVisible()) {
       await snap('error')
       throw Error(await issue.innerText())
@@ -145,6 +195,10 @@ try {
       network.every((q) => q === 'POST ' + gateway + '/heartline/game'),
       'Unexpected browser requests',
     )
+    const frames = await p.evaluate(() => Promise.all(window.qaReads))
+    console.log('SSE frames', JSON.stringify(frames))
+    assert.ok(frames.every((f) => !f.incomplete && !f.status))
+    for (const frame of frames) responses.push(frame.model)
     assert.equal(responses.length, turns.length)
     if (model === 'glm') assert.ok(responses.every((id) => id === 'glm-4.7-flash'))
     assert.ok([...hosts].every((h) => h === gateway || h === new URL(site).host))

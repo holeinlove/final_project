@@ -2,6 +2,8 @@ import { cloudNames, glm, googleModels, cloudPolicy, type CloudModel } from '../
 import type { ModelChoice, Picker, ConnectProgress } from '../app/connection'
 import { parseReply, turnSchema, type ChatLine, type Generation } from '../server/lib/dialogue'
 import { ApiIssue } from './transport'
+import type { TurnStream } from '../shared/bubbles'
+import { gameRequest } from '../app/gameRequest'
 
 export type { ModelChoice, ConnectProgress } from '../app/connection'
 export const isWeb = typeof location !== 'undefined' && /^https?:$/.test(location.protocol)
@@ -224,33 +226,17 @@ export async function infer(messages: ChatLine[], timeout = 20000): Promise<Gene
   const result = await run('chat', { messages, schema: turnSchema }, undefined, timeout)
   return parseReply(result.raw)
 }
-export async function hosted<T>(payload: object): Promise<T> {
+export async function hosted<T>(payload: object, stream?: TurnStream): Promise<T> {
   if (!service || !active?.destination) throw new ApiIssue('雲端 AI 尚未啟用。', 503, 0)
-  try {
-    let message: object = payload
-    if ('op' in payload && payload.op === 'start' && 'player' in payload) {
-      const p = payload.player as { adult: boolean; hobbies: string[] }
-      message = {
-        ...payload,
-        route: active.id === 'glm' ? 'glm' : 'auto',
-        consent: cloudPolicy,
-        player: { adult: p.adult, hobbies: p.hobbies, nickname: '玩家', prefer: '皆可', job: '', style: '' },
-      }
+  let message: object = payload
+  if ('op' in payload && payload.op === 'start' && 'player' in payload) {
+    const p = payload.player as { adult: boolean; hobbies: string[] }
+    message = {
+      ...payload,
+      route: active.id === 'glm' ? 'glm' : 'auto',
+      consent: cloudPolicy,
+      player: { adult: p.adult, hobbies: p.hobbies, nickname: '玩家', prefer: '皆可', job: '', style: '' },
     }
-    const res = await fetch(service + '/heartline/game', {
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Heartline-Client': clientId },
-      body: JSON.stringify(message),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(25500),
-    })
-    const data = await res.json()
-    if (!res.ok) throw new ApiIssue(data.error || '服務暫時無法使用。', res.status, Number(data.retry) || 0)
-    return data as T
-  } catch (e) {
-    if (e instanceof ApiIssue) throw e
-    throw new ApiIssue('雲端連線中斷，這一回合已暫停。', 503, 0)
   }
+  return gameRequest<T>(service + '/heartline/game', message, stream, clientId)
 }

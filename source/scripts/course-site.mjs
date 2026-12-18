@@ -260,7 +260,7 @@ const cloudPage = read('course/cloud.html')
   )
 safe(cloudPage)
 save('Heartline-cloud.html', cloudPage)
-const version = '2.2.1'
+const version = '2.3'
 const download = read('course/downloads.html')
 save('downloads.html', download)
 for (const f of [

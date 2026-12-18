@@ -2,7 +2,9 @@ import { cloudPolicy, glm, type CloudModel } from '../../shared/cloud'
 import { privateText } from '../../shared/privacy'
 import { input } from '../lib/validate'
 import { initial, reveal, report, type State } from '../lib/rules'
-import { converse } from '../lib/dialogue'
+import { converse, dialoguePreview } from '../lib/dialogue'
+import { eventType, streamTurn } from '../lib/events'
+import type { Preview } from '../../shared/bubbles'
 import { isReady, outputHeaders, routes, ServiceError, type Bindings } from './config'
 import {
   claim,
@@ -206,43 +208,69 @@ async function api(req: CFRequest, env: Bindings, ctx: Ctx, transport: typeof fe
       const past = (await unseal(env, cached, client)).s
       return json(reveal(past, cached), origin, 200, 0, past.logs.at(-1)?.modelId || '')
     }
-    try {
-      await consume(db, 'plays:' + client, 600, 60)
-      const next = await converse(
-        s,
-        b.text,
-        b.elapsed,
-        (messages) => completeChat(env, order, messages, audit, transport),
-        false,
-      )
-      const last = next.logs.at(-1)!
-      const served = audit.find((a) => a.result === 'ok')?.model
-      if (served) last.modelId = served
-      const encoded = await seal(env, next, client, until)
-      await complete(db, slot, hash, encoded, until)
-      return json(reveal(next, encoded), origin, 200, 0, last.modelId || '')
-    } catch (e) {
-      await release(db, slot, hash).catch(() => undefined)
-      throw e
+    const run = async (emit?: Preview) => {
+      try {
+        await consume(db, 'plays:' + client, 600, 60)
+        const preview = dialoguePreview(s, b.text, emit)
+        const next = await converse(
+          s,
+          b.text,
+          b.elapsed,
+          (messages) => completeChat(env, order, messages, audit, transport, preview),
+          false,
+        )
+        const last = next.logs.at(-1)!
+        const served = audit.find((a) => a.result === 'ok')?.model
+        if (served) last.modelId = served
+        const encoded = await seal(env, next, client, until)
+        await complete(db, slot, hash, encoded, until)
+        return reveal(next, encoded)
+      } catch (e) {
+        await release(db, slot, hash).catch(() => undefined)
+        throw e
+      } finally {
+        if (audit.length)
+          console.info('heartline inference', audit.map((a) => a.model + ' ' + a.result).join(', '))
+      }
     }
-  } catch (e) {
-    const error =
-      e instanceof ServiceError
-        ? e
-        : e instanceof Error && e.message === 'duplicate'
-          ? new ServiceError(502, 'AI 重複了先前的話，可以重新生成。')
-          : new ServiceError(503, '服務暫時無法回覆，這一回合沒有計分。', 3)
-    if (!(e instanceof ServiceError))
-      console.warn(
-        'heartline',
-        path === '/heartline/status' ? 'status' : 'game',
-        e instanceof Error && e.message === 'duplicate' ? 'repeat' : 'internal',
+    if (req.headers.get('Accept')?.includes('text/event-stream')) {
+      const headers = new Headers(json(null, origin).headers)
+      headers.set('Content-Type', eventType)
+      headers.set('Cache-Control', 'private, no-store, no-transform')
+      const body = streamTurn(
+        async (preview) => {
+          try {
+            return { data: await run(preview) }
+          } catch (e) {
+            const error = serviceFailure(e, path)
+            return { status: error.status, data: { error: error.message, retry: error.retry } }
+          }
+        },
+        (job) => ctx.waitUntil(job),
       )
+      return new Response(body, { headers })
+    }
+    const result = await run()
+    return json(result, origin, 200, 0, result.reply?.modelId || '')
+  } catch (e) {
+    const error = serviceFailure(e, path)
     return json({ error: error.message, retry: error.retry }, origin, error.status, error.retry)
-  } finally {
-    if (audit.length)
-      console.info('heartline inference', audit.map((a) => a.model + ' ' + a.result).join(', '))
   }
+}
+function serviceFailure(e: unknown, path: string) {
+  const error =
+    e instanceof ServiceError
+      ? e
+      : e instanceof Error && e.message === 'duplicate'
+        ? new ServiceError(502, 'AI 重複了先前的話，可以重新生成。')
+        : new ServiceError(503, '服務暫時無法回覆，這一回合沒有計分。', 3)
+  if (!(e instanceof ServiceError))
+    console.warn(
+      'heartline',
+      path === '/heartline/status' ? 'status' : 'game',
+      e instanceof Error && e.message === 'duplicate' ? 'repeat' : 'internal',
+    )
+  return error
 }
 export function createWorker(transport: typeof fetch = (url, init) => globalThis.fetch(url, init)) {
   return { fetch: (req: CFRequest, env: Bindings, ctx: Ctx) => api(req, env, ctx, transport) }

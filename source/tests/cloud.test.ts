@@ -2,10 +2,10 @@ import test from 'node:test'
 import { modelReply } from '../server/cloud/completion'
 import { names } from '../shared/data'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { DatabaseSync } from 'node:sqlite'
+import { cloudFixture } from './cloud-fixture'
+import { readEvents } from '../shared/stream'
 import { createWorker } from '../server/cloud/worker'
-import { type Database, type Bindings, googleBase, glmEndpoint, routes } from '../server/cloud/config'
+import { googleBase, glmEndpoint, routes } from '../server/cloud/config'
 import { googleModels, glm, cloudPolicy } from '../shared/cloud'
 
 const origin = 'https://holeinlove.github.io'
@@ -40,41 +40,7 @@ const ok = (reply: string) =>
     choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({ reply, emotion: 'happy' }) } }],
   })
 function fixture(respond = (id: string, count: number) => ok('第' + count + '句，真的很驚喜。')) {
-  const sqlite = new DatabaseSync(':memory:')
-  sqlite.exec(readFileSync('scripts/cloud/drizzle/0000_heartline_limits.sql', 'utf8'))
-  const db: Database = {
-    prepare(sql) {
-      const stm = sqlite.prepare(sql)
-      let values: (string | number | null)[] = []
-      return {
-        bind(...v) {
-          values = v
-          return this
-        },
-        async run() {
-          return { meta: { changes: Number(stm.run(...values).changes) } }
-        },
-        async first<T>() {
-          return (stm.get(...values) as T) || null
-        },
-        async all<T>() {
-          return { results: stm.all(...values) as T[] }
-        },
-      }
-    },
-    async batch(stms) {
-      return Promise.all(stms.map((x) => x.run()))
-    },
-  }
-  const env: Bindings = {
-    DB: db,
-    SESSION_SECRET: 'testing-ephemeral-around-a-local-sqlite-db-only-123',
-    ZAI_API_KEY: 'fake-google-credential',
-    chat_API: 'fake-glm-credential',
-    GEMINI_MODEL: googleModels[0],
-    GEMINI_BASE_URL: googleBase,
-    GEMINI_FALLBACK_MODELS: googleModels.slice(1).join(','),
-  }
+  const { env, sqlite } = cloudFixture()
   const calls: { model: string; messages: { content: string; role: string }[] }[] = []
   const failures: string[] = []
   const worker = createWorker(async (url, init) => {
@@ -85,6 +51,7 @@ function fixture(respond = (id: string, count: number) => ok('第' + count + '�
     if (new Headers(init?.headers).get('Authorization') !== 'Bearer ' + (z ? env.chat_API : env.ZAI_API_KEY))
       failures.push('wrong key')
     if (!z && args.response_format?.type !== 'json_schema') failures.push('schema')
+    if (args.stream !== true || args.messages.length > 16) failures.push('stream or history')
     calls.push(args)
     return respond(args.model, calls.length)
   })
@@ -124,7 +91,23 @@ function fixture(respond = (id: string, count: number) => ok('第' + count + '�
       r,
     }
   }
-  return { request, env, calls, sqlite }
+  const stream = (data: unknown) =>
+    worker.fetch(
+      new Request(base + 'game', {
+        method: 'POST',
+        headers: {
+          Origin: origin,
+          'X-Heartline-Client': client,
+          'Content-Type': 'application/json',
+          'CF-IPCountry': 'TW',
+          Accept: 'text/event-stream',
+        },
+        body: JSON.stringify(data),
+      }),
+      env,
+      { waitUntil: () => {} },
+    )
+  return { request, env, calls, sqlite, stream }
 }
 test('cloud consent, CORS and signed encrypted state are required', async () => {
   const { request, calls, env } = fixture()
@@ -245,7 +228,7 @@ test('one admission per unavailable route, no repeated generation during cooldow
   assert.equal(f.calls.length, 5)
   assert.deepEqual(
     f.calls.map((x) => x.model),
-    [...googleModels, glm],
+    [...googleModels.slice(0, 2), glm, ...googleModels.slice(2)],
   )
   assert.deepEqual((await f.request()).data.usable, [])
   const repeat = await f.request(send)
@@ -282,4 +265,109 @@ test('GLM normalization still requires valid, safe, complete structured data', (
   assert.throws(() => modelReply('{"reply":"哈囉","emotion":"happy","extra":true}', glm))
   assert.throws(() => modelReply('{"reply":"哈囉","emotion":"unknown"}', glm))
   assert.throws(() => modelReply(null, glm))
+})
+
+function chunk(content: string, finish_reason?: string) {
+  return new TextEncoder().encode(
+    'data: ' + JSON.stringify({ choices: [{ delta: { content }, finish_reason }] }) + '\n\n',
+  )
+}
+const sse = (body: ReadableStream<Uint8Array>) =>
+  new Response(body, { headers: { 'Content-Type': 'text/event-stream' } })
+test(
+  'a first sentence is delivered before the model can finish and a receipt replays without inference',
+  { timeout: 4000 },
+  async () => {
+    const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>()
+    const writer = writable.getWriter()
+    const { request, stream, calls } = fixture(() => sse(readable))
+    const { data } = await request(start)
+    const b = turn(data.token, '今天剛從市場回家')
+    const response = await stream(b)
+    assert.match(response.headers.get('Content-Type') || '', /text\/event-stream/)
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin)
+    const frames = readEvents(response)
+    await writer.write(chunk('{"reply":"你有買水果嗎？還'))
+    const first = JSON.parse((await frames.next()).value!)
+    assert.deepEqual(first, { type: 'preview', messages: ['你有買水果嗎？'] })
+    assert.equal((await request(b)).code, 429)
+    await writer.write(chunk('是想吃點甜的\\n我剛吃了芒果","emotion":"happy"}', 'stop'))
+    const next = []
+    for await (const event of frames) next.push(JSON.parse(event))
+    const done = next.at(-1)
+    assert.equal(done.type, 'done')
+    assert.deepEqual(done.data.reply.messages, ['你有買水果嗎？', '還是想吃點甜的', '我剛吃了芒果'])
+    assert.equal(done.data.turn, 1)
+    assert.equal(done.data.reply.modelId, googleModels[0])
+    assert.equal((await request(b)).data.token, done.data.token)
+    assert.equal(calls.length, 1)
+  },
+)
+test('failed partial generation resets the queue before fallback and exposes only the winning model', async () => {
+  const { stream, request, calls } = fixture((_, i) =>
+    sse(
+      new ReadableStream({
+        start(c) {
+          c.enqueue(
+            i === 1
+              ? chunk('{"reply":"第一個回答暫定。')
+              : chunk('{"reply":"附近哪間店最好吃？","emotion":"happy"}', 'stop'),
+          )
+          c.close()
+        },
+      }),
+    ),
+  )
+  const { data } = await request(start)
+  const events = []
+  for await (const event of readEvents(await stream(turn(data.token, '我想去吃宵夜'))))
+    events.push(JSON.parse(event))
+  assert.deepEqual(
+    events.slice(0, -1).map((v) => v.messages),
+    [['第一個回答暫定。'], [], ['附近哪間店最好吃？']],
+  )
+  assert.equal(events.at(-1).data.reply.modelId, calls[1].model)
+  assert.deepEqual(events.at(-1).data.reply.messages, ['附近哪間店最好吃？'])
+  assert.equal(calls.length, 2)
+})
+test('provider refusals and quota events keep retry instructions and never expose a raw body', async () => {
+  for (const status of [422, 429]) {
+    const { stream, request, calls } = fixture(() =>
+      status === 429
+        ? Response.json(
+            { error: { message: 'private test message' } },
+            { status, headers: { 'Retry-After': '55' } },
+          )
+        : sse(
+            new ReadableStream({
+              start(c) {
+                c.enqueue(chunk('private test message', 'content_filter'))
+                c.close()
+              },
+            }),
+          ),
+    )
+    const { data } = await request(start)
+    const events = []
+    for await (const event of readEvents(await stream(turn(data.token, '你今天過得如何'))))
+      events.push(JSON.parse(event))
+    const end = events.at(-1)
+    assert.equal(end.type, 'error')
+    assert.equal(end.status, status)
+    assert.doesNotMatch(JSON.stringify(events), /private test message|fake-google-credential/)
+    if (status === 422) assert.equal(calls.length, 1)
+    else assert.ok(end.data.retry >= 54)
+  }
+})
+
+test('two unavailable Google models reach GLM without exhausting every same-host route', async () => {
+  const f = fixture((id) => (id === glm ? ok('我很喜歡聽海浪的聲音。') : new Response(null, { status: 503 })))
+  const { data } = await f.request(start)
+  const result = await f.request(turn(data.token, '最近喜歡去海邊散步'))
+  assert.equal(result.data.reply?.modelId, glm)
+  assert.deepEqual(
+    f.calls.map((x) => x.model),
+    [...googleModels.slice(0, 2), glm],
+  )
+  assert.equal(result.data.turn, 1)
 })

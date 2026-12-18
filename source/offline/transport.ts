@@ -3,15 +3,8 @@ import { initial, reveal, report, type State } from '../server/lib/rules'
 import { simulate } from '../server/lib/scenario'
 import { input } from '../server/lib/validate'
 
-export class ApiIssue extends Error {
-  constructor(
-    message: string,
-    public status: number,
-    public retry: number,
-  ) {
-    super(message)
-  }
-}
+import { ApiIssue } from '../shared/apiIssue'
+export { ApiIssue }
 export async function serviceInfo() {
   return { available: false, model: '', provider: 'offline' }
 }

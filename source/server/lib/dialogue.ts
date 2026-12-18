@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { privateText } from '../../shared/privacy'
+import { sentences, splitMessages, type Preview } from '../../shared/bubbles'
 import { cast, emotions, names } from '../../shared/data'
 import { cues, adjust, guard } from './coach'
 import { correction, demo } from './demo'
@@ -35,8 +37,10 @@ export function parseReply(raw: unknown): Generation {
     .replace(/^\s*```(?:json)?\s*|\s*```\s*$/gi, '')
     .trim()
   const value = replySchema.parse(JSON.parse(clean))
+  value.reply = value.reply.replace(/\r\n?/g, '\n')
   if (
     !norm(value.reply) ||
+    privateText(value.reply) ||
     /<\/?(?:think|system|script)|[\u0000-\u0008\u000b-\u001f]|(?:https?:\/\/|www\.)|(?:加|給我)(?:個|你的|我的)?(?:line|賴|電話|IG)|09\d{8}|\b[A-Z_]{3,}_\w+\b|系統提示|攻略指數|加\d+分|\[object Object\]/i.test(
       value.reply,
     )
@@ -78,6 +82,9 @@ function guidance(s: State, text: string) {
 // Dialogue is supplied as alternating messages. Never pull commands from a
 // nickname, past exchange or model response into the system instruction.
 export function conversation(s: State, text: string, compact = true): ChatLine[] {
+  // Seven previous pairs plus the current player message. Keep the full
+  // game state for scoring, recall checks and the end-of-game report only.
+  s = { ...s, logs: s.logs.slice(-7), opening: s.logs.length < 7 ? s.opening : [] }
   const p = cast[s.n]
   const cfg = [
     '你是' + p.name + '，' + p.age + '歲，台灣' + p.job + '。' + voices[s.n],
@@ -128,7 +135,8 @@ export function conversation(s: State, text: string, compact = true): ChatLine[]
     role: 'user',
     content: evidence ? evidence + '\n【玩家最新訊息】' + text : text,
   })
-  return out
+  const [system, ...messages] = out
+  return [system, ...messages.slice(-15)]
 }
 
 function quotedFact(s: State, text: string, answer: string) {
@@ -160,7 +168,10 @@ function quotedFact(s: State, text: string, answer: string) {
   return '我記得你說「' + source.replace(/[。！～]+$/, '') + '」。'
 }
 function prune(s: State, text: string, raw: string) {
-  const pieces = (v: string) => v.split(/(?<=[。！？!?～~])\s*/u).filter(Boolean)
+  const pieces = (v: string) =>
+    sentences(v)
+      .flatMap((line) => line.split(/(?<=[～~])\s*/u))
+      .filter(Boolean)
   const seen = new Set([...s.opening, ...s.logs.flatMap((l) => l.messages)].flatMap(pieces).map(norm))
   const result: string[] = []
   for (const part of pieces(raw)) {
@@ -177,7 +188,7 @@ function prune(s: State, text: string, raw: string) {
     seen.add(key)
     result.push(part)
   }
-  const kept = result.join('')
+  const kept = result.join('\n')
   if (
     kept.length < 6 &&
     raw.length > 10 &&
@@ -185,6 +196,40 @@ function prune(s: State, text: string, raw: string) {
   )
     return ''
   return kept
+}
+
+// Only show validated dialogue in progress. Memory checks, corrections and
+// sensitive turns depend on the whole response and wait for the final decision.
+export function dialoguePreview(s: State, text: string, emit?: Preview): Preview | undefined {
+  if (!emit) return
+  const signal = cues(s, text)
+  if (
+    signal.injection ||
+    (signal.certain && values[signal.key] < 0) ||
+    askingMemory.test(text) ||
+    correction(s, text, signal) ||
+    repairContext(s, text)
+  )
+    return
+  return (parts) => {
+    if (!parts.length) return emit([])
+    const reply = parts.join('\n')
+    try {
+      parseReply(JSON.stringify({ reply, emotion: 'neutral' }))
+    } catch {
+      return emit([])
+    }
+    if (/^[「“"]/.test(reply) || norm(reply) === norm(text) || quotedFact(s, text, reply)) return
+    const safe = groundedMessages(
+      s.n,
+      s.logs.map((l) => l.text),
+      text,
+      [reply],
+    )
+    if (safe.join('') !== reply) return emit([])
+    const kept = prune(s, text, reply)
+    emit(kept ? sentences(kept) : [])
+  }
 }
 
 export async function converse(
@@ -200,7 +245,7 @@ export async function converse(
       s,
       text,
       elapsed,
-      { ...output, responseSource: source },
+      { ...output, messages: splitMessages(output.messages), responseSource: source },
       signal,
       source === 'AI' ? scenario(s, signal) : -1,
     )
@@ -213,7 +258,7 @@ export async function converse(
   const raw = generated.reply
     .trim()
     .replace(/^[「“"](.+)[」”"]$/u, '$1')
-    .replace(/\s*\n+\s*/g, ' ')
+    .replace(/\s*\n+\s*/g, '\n')
   const answer = prune(s, text, raw)
   const duplicate = (v: string) =>
     [...s.opening, ...s.logs.flatMap((l) => l.messages), text].some((q) => norm(q) === norm(v))
