@@ -14,6 +14,7 @@ import {
   cooldowns,
   digest,
   release,
+  readReceipt,
   remaining,
   seal,
   unseal,
@@ -152,6 +153,10 @@ async function api(req: CFRequest, env: Bindings, ctx: Ctx, transport: typeof fe
       delete raw.consent
       delete raw.route
     }
+    // A player can check a lost reply or take back an uncommitted line.
+    // Reuse the exact turn validation, tab binding and request fingerprint.
+    const checkOnly = raw.op === 'recover'
+    if (checkOnly) raw.op = 'turn'
     const data = input.safeParse(raw)
     if (!data.success) throw new ServiceError(400, '請檢查欄位，訊息限 1 到 300 字。')
     const b = data.data
@@ -198,16 +203,17 @@ async function api(req: CFRequest, env: Bindings, ctx: Ctx, transport: typeof fe
       throw new ServiceError(409, '回合不符或時間已到，請結算。')
     if (privateText(b.text)) throw new ServiceError(422, '這段訊息可能包含個資，沒有傳給模型。')
     const order: CloudModel[] = (s as GameState).glmOnly ? available.filter((m) => m === glm) : available
-    if (!order.length) throw new ServiceError(503, '這個地區或服務目前無法提供雲端聊天。')
     const slot = s.sid + '/' + b.turn
     const hash = await digest(
       env.SESSION_SECRET + '/' + slot + '/' + JSON.stringify([b.id, b.elapsed, b.text]),
     )
-    const cached = await claim(db, slot, hash)
+    if (!checkOnly && !order.length) throw new ServiceError(503, '這個地區或服務目前無法提供雲端聊天。')
+    const cached = checkOnly ? await readReceipt(db, slot, hash) : await claim(db, slot, hash)
     if (cached) {
       const past = (await unseal(env, cached, client)).s
       return json(reveal(past, cached), origin, 200, 0, past.logs.at(-1)?.modelId || '')
     }
+    if (checkOnly) return json({ uncommitted: true }, origin)
     const run = async (emit?: Preview) => {
       try {
         await consume(db, 'plays:' + client, 600, 60)

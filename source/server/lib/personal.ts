@@ -15,8 +15,71 @@ const inverse = new RegExp(
     kin +
     ')(?:挑|選|買|做|準備|訂|織)?(?:了)?(?:一|兩)?(?:條|束|雙|張|盒|個|隻|本|件|頂|支|份|瓶|副|對|枝|包)?([一-龥a-zA-Z0-9]{2,14}?)(?:$|當|作為|做為|因為|準備|[，。！、,\\s])',
 )
+// Keep a split purchase ("two pieces, one for ...") separate from a
+// previously mentioned present. Resolve corrections against their own item.
+const unit = '塊|個|份|杯|包|盒|片|瓶|顆|支|本|條|件|張|碗|袋'
+const sharedPurchase = new RegExp(
+  '(?:買|做|帶|準備|烤|訂)(?:了)?(?:兩|二|三|四|2|3|4)(' +
+    unit +
+    ')([一-龥a-zA-Z0-9]{1,12})[，,。 ]+(?:其中|另|有)?一\\1(?:要|想|是|打算)?(?:留|送|分)?給我?的?(' +
+    kin +
+    ')',
+)
+const shareRecipient = new RegExp('(?:留給|分給|改給|給|送給?)我?的?(' + kin + ')')
+const portionWord = new RegExp('(?:另|那|這)一?(?:' + unit + ')')
 const pet =
-  /(?:我家|我養的|我的|我有一[隻個])?(貓咪?|狗狗?|兔子|鸚鵡|柴犬|柯基|倉鼠)(?:[，,。 ]?(?:牠|他|她|它))?(?:的名字|名字|名)?(?:叫做?|是)([a-zA-Z一-龥]{1,9}?)(?:$|[，。！,\s]|牠|今年|最近|是一)/
+  /(貓咪?|狗狗?|兔子|鸚鵡|柴犬|柯基|倉鼠)(?:[，,。 ]?(?:牠|他|她|它))?(?:其實|現在)?(?:(?:的名字|名字|名)(?:叫做?|是)|叫做?)([a-zA-Z0-9一-龥]{1,9}?)(?=$|[，。！,\s]|牠|今年|最近|是一|不是|才對)/
+const clauses = /[，。！、,!；;：:\s]+/
+const isName = (word: string) =>
+  !!word &&
+  !/什麼|一隻|你的|牠的|我家|名字|顏色|時間|今天|明天|後天|昨天|下午|晚上|早上|中午|星期|禮拜|週|周[一二三四五六日天]|同事|同學|朋友|室友|哥哥|姐姐|妹妹|弟弟|其實|哪個|[色]的?$/.test(
+    word,
+  )
+function petChange(prev: Fact | undefined, line: string, i: number): Fact | undefined {
+  // Explicit subjects can name an animal even after the topic changed. A
+  // bare "是 X" can amend the preceding pet fact only with clear evidence.
+  const direct = line.match(pet)
+  if (
+    direct &&
+    isName(direct[2]) &&
+    !/別人|朋友家|同事家|不是.*(?:貓|狗)|不叫/.test(line.slice(0, direct.index))
+  ) {
+    return { item: direct[2], owner: direct[1], at: i }
+  }
+  if (!prev) return
+  const change = /更正|打錯|說錯|寫錯|記錯|講錯|弄錯|改名|才對|其實叫|不是|不叫/.test(line)
+  const parts = line.split(clauses).filter(Boolean)
+  const denied = parts.some(
+    (p) =>
+      p.endsWith('不是' + prev.item) || p.endsWith('不叫' + prev.item) || p.endsWith('不是叫' + prev.item),
+  )
+  for (const part of parts) {
+    if (/不是叫|不叫|^我叫|^(?:朋友|他|她|你|妳|我)的名字/.test(part)) continue
+    const named = part.match(
+      /^(?:牠|它|貓咪?|狗狗?)?(?:其實|現在|正確的?|名字|的名字|改名|是)?叫做?([a-zA-Z0-9一-龥]{1,9}?)(?:才對|不是.+|啦|喔|啊)?$/,
+    )
+    if (named && isName(named[1]) && (change || /^(牠|它)/.test(part)))
+      return { ...prev, item: named[1], at: i }
+    const recent = i === prev.at + 1
+    if (!change || (!denied && !recent)) continue
+    const label = part.match(
+      /^(?:(?:欸|剛剛|我)?(?:打錯字?|更正|講錯|說錯|寫錯|記錯|弄錯)(?:一下|了)?)?(?:正確的?|應該|其實|牠的名字|名字)?是([a-zA-Z0-9一-龥]{1,8}?)(?:才對|不是.+|啦|喔|啊)?$/,
+    )
+    if (!label || !isName(label[1]) || label[1] === prev.item) continue
+    if (
+      !denied &&
+      (/圍巾|禮物|衣服|地點|改期|日期|飲料|零食|朋友|家人|[爸媽姊姐哥妹弟]|送給|會議|相機|穿搭|不是/.test(
+        line,
+      ) ||
+        label[1].length > 5)
+    )
+      continue
+    if (denied && !line.includes('不是' + prev.item) && !line.includes('不叫' + prev.item)) continue
+    return { ...prev, item: label[1], at: i }
+  }
+  if (denied && (i === prev.at + 1 || /名字|牠|不叫/.test(line))) return
+  return prev
+}
 const uncertain =
   /[?？]|如果|沒買|不打算|還沒決定|考慮|也許|可能|要不要|你想|妳想|你要|妳要|你有|妳有|什麼|不送|沒有要|還沒買|別幫/
 const canonical = (w: string) => w.replace(/(爸|媽|哥|姐|姊|弟|妹)\1?/g, '$1').replaceAll('姊', '姐')
@@ -28,14 +91,18 @@ const simplified = (item: string) => item.replace(/色的/g, '色').replace(/(?:
 function colorCorrection(prev: Fact, line: string, i: number): Fact | undefined {
   // Amend just the colour of the existing item. A colour mentioned for
   // another object or a different preference is not a gift correction.
-  if (!hasChange.test(line) || /喜歡|偏好|最愛|想要|貓|狗|名字|照片|天氣|牆壁|背景|燈光|衣服穿/.test(line))
-    return
+  if (!hasChange.test(line)) return
   const base = prev.item.replace(colors, '').replace(/^的/, '')
   if (base.length < 1) return
-  const parts = line.split(/[，。！、,！!；\s]+/).filter(Boolean)
+  const parts = line.split(clauses).filter(Boolean)
   let color = '',
-    negated = false
+    negated = false,
+    explicit = false
   for (const part of parts) {
+    // Preferences and other objects affect only their own clause.
+    if (/喜歡|偏好|最愛|想要|貓|狗|名字|照片|天氣|牆壁|背景|燈光|衣服穿/.test(part)) continue
+    const related = part.includes(base) || /禮物|顏色/.test(part)
+    if (explicit && !related) continue
     for (const m of part.matchAll(colors)) {
       const left = part.slice(0, m.index)
       const right = part.slice(m.index! + m[0].length).replace(/^的/, '')
@@ -51,7 +118,14 @@ function colorCorrection(prev: Fact, line: string, i: number): Fact | undefined 
         !(left === '' && parts.length > 1)
       )
         continue
+      if (
+        !related &&
+        /[一-龥]{2,}(?:是|改成|換成)$/.test(left) &&
+        !/(?:其實|應該|正確|更正|說錯|打錯|講錯|改|換|最後|現在|記錯|原來)(?:了)?(?:是|成)$/.test(left)
+      )
+        continue
       color = m[0]
+      explicit = related
     }
   }
   if (!color && !negated) return
@@ -59,15 +133,35 @@ function colorCorrection(prev: Fact, line: string, i: number): Fact | undefined 
 }
 export function personal(s: State, text: string) {
   const rows = [...s.logs.map((l) => l.text), text]
-  let gift: Fact | undefined, animal: Fact | undefined
+  let gift: Fact | undefined, animal: Fact | undefined, share: Fact | undefined
   rows.forEach((v, i) => {
-    const line = v.trim().replace(/(呀|啦|喔|耶|欸|啊|囉|～|~)+$/, '')
+    let line = v.trim().replace(/(呀|啦|喔|耶|欸|啊|囉|～|~)+$/, '')
+    // Keep an explicit introduction before an independent question.
+    if (/[?？]/.test(line) && !/^(?:如果|假如|記得|考你|你|妳)/.test(line))
+      line = line.replace(/[，,。！]\s*(?:那?[妳你]|覺得|可以|要不要)[^，,。！？?]*[?？].*$/u, '')
     if (/(?:取消|放棄|算了|不送了|不買了|不打算送|最後沒買|退掉|退了|不想再提)/.test(line)) gift = undefined
     if (
       uncertain.test(line) ||
       /^(?:你|妳|他|她|別人|同事|我朋友|朋友|家人)(?:家|的|有|養|要|送|買|剛)/.test(line)
     )
       return
+    animal = petChange(animal, line, i)
+    const split = line.match(sharedPurchase)
+    if (split) {
+      share = { item: split[2], owner: split[3], at: i }
+      return
+    }
+    const portionChange = portionWord.test(line) || (!!share && line.includes(share.item))
+    if (hasChange.test(line) && (portionChange || (/留給|分給/.test(line) && !/禮物|要送/.test(line)))) {
+      const recipient = line
+        .split(clauses)
+        .filter((c) => !/不是|沒有|不用|不要/.test(c))
+        .map((p) => p.match(shareRecipient)?.[1])
+        .find(Boolean)
+      if (share && (portionChange || share.at + 1 === i) && recipient)
+        share = { ...share, owner: recipient, at: i }
+      return
+    }
     const whatFirst = line.match(giving)
     const whoFirst = line.match(inverse)
     const item = whatFirst?.[1] || whoFirst?.[2]
@@ -81,17 +175,24 @@ export function personal(s: State, text: string) {
         .split(/不是[^，,。]{1,12}[，,。]?是|改成|改送|換成|其實是|應該是|更正|說錯|打錯|寫錯|記錯|是送/)
         .filter(Boolean)
       const now = changes.at(-1) || ''
-      const newOwner = now.match(person)?.[1]
+      const newOwner = now.match(shareRecipient)?.[1] || now.match(person)?.[1]
+      const sameSubject =
+        i === gift.at + 1 ||
+        line.includes(gift.item.replace(colors, '')) ||
+        line.includes(gift.owner) ||
+        /禮物|改送|要送/.test(line)
       const newItem = now.match(
         /^(?:[，,。]|最後|換|要|是|買|送|了|一|條|個|件|雙|支|盒|隻|張|本)*([一-龥a-zA-Z]{2,10})[。！!，,]?$/,
       )?.[1]
       if (
+        sameSubject &&
         newOwner &&
         !now.includes('不是' + newOwner) &&
         /送|買|給|其實是|是[我家親]?(?:姊|妹|哥|弟|姐|媽|爸|朋友|同事)|改成/.test(line)
       )
         gift = { ...gift, owner: newOwner, at: i }
       else if (
+        sameSubject &&
         !updated &&
         newItem &&
         /改成|改送|換成/.test(line) &&
@@ -100,14 +201,8 @@ export function personal(s: State, text: string) {
         gift = { ...gift, item: simplified(newItem), at: i }
       else if (!updated && /不是.{0,6}(送|給)/.test(line)) gift = undefined
     }
-    const m = line.match(pet)
-    if (m && !/什麼|一隻|你的|牠的|我家/.test(m[2])) animal = { item: m[2], owner: m[1], at: i }
-    if (animal && /叫|名/.test(line) && /打錯|更正|其實叫|改名|記錯/.test(line)) {
-      const label = line.match(/(?:其實叫|改名叫?|是叫|正確是|叫)([一-龥a-zA-Z]{1,8})[。！]?$/)
-      if (label) animal = { ...animal, item: label[1], at: i }
-    }
   })
-  return { gift, animal }
+  return { gift, animal, share }
 }
 
 function grounded(text: string) {
@@ -116,14 +211,19 @@ function grounded(text: string) {
 function giftQuestion(t: string) {
   return /送|禮物|挑|買|收禮/.test(t) && /記得|還記|考考|誰|什麼|哪個|啥|顏色/.test(t)
 }
+function aboutShare(share: Fact, text: string) {
+  return text.includes(share.item) || (portionWord.test(text) && /留給|分給|給誰/.test(text))
+}
 function petQuestion(t: string) {
   return /貓|狗|兔|鸚鵡|倉鼠|牠|寵物|柴犬|柯基/.test(t) && /名|叫/.test(t)
 }
 export function memoryHint(s: State, text: string) {
-  const { gift, animal } = personal(s, text)
+  const { gift, animal, share } = personal(s, text)
   const focus = []
   const now = s.logs.length
-  if (
+  if (share && (share.at === now || aboutShare(share, text))) {
+    focus.push('玩家把其中一份「' + share.item + '」留給「' + share.owner + '」。')
+  } else if (
     gift &&
     (gift.at === now || giftQuestion(text) || (/這個|適合|她|他|禮物|顏色/.test(text) && now - gift.at <= 2))
   ) {
@@ -135,21 +235,32 @@ export function memoryHint(s: State, text: string) {
   return focus.join('')
 }
 export function validateRecall(s: State, text: string, reply: string) {
+  const { gift, animal, share } = personal(s, text)
+  if (share && share.at < s.logs.length && aboutShare(share, text)) {
+    if (
+      /給誰|留給哪位|分給哪位/.test(text) &&
+      !/建議|覺得|適合|我該|你會|妳會/.test(text) &&
+      !canonical(reply).includes(canonical(share.owner))
+    )
+      return '你說那份' + share.item + '是留給' + share.owner + '的。'
+    return
+  }
   if (!grounded(text) && !/我(家|的|要|買|送|剛|上次|那|提過)/.test(text)) return
-  const { gift, animal } = personal(s, text)
   if (
     gift &&
     gift.at < s.logs.length &&
     giftQuestion(text) &&
     !/你要送|我該|妳要送|要送你|還能送|建議|覺得|想法|合適|適合|另外|送得好/.test(text)
   ) {
-    const word = canonical(simplified(reply))
+    const answers = reply.split(clauses).filter((p) => !/喜歡|偏好|最愛|不喜歡/.test(p) || /送|禮物/.test(p))
+    const evidence = answers.join(' ') || reply
+    const word = canonical(simplified(evidence))
     const owner = canonical(gift.owner)
     const needsOwner = /誰|給誰|哪位/.test(text)
     const needsItem = /什麼|禮物|哪個|啥|顏色/.test(text)
-    const wrongPerson = [...reply.matchAll(new RegExp(kin, 'g'))].some((x) => canonical(x[0]) !== owner)
+    const wrongPerson = [...evidence.matchAll(new RegExp(kin, 'g'))].some((x) => canonical(x[0]) !== owner)
     const color = gift.item.match(colors)?.[0]
-    const saysColor = reply.match(colors) || []
+    const saysColor = evidence.match(colors) || []
     const correctColor = !color || !saysColor.length || saysColor.at(-1) === color
     const correctItem =
       correctColor &&

@@ -111,11 +111,20 @@ export async function claim(db: Database, slot: string, hash: string) {
     .bind(slot, hash, now() + 90, now())
     .first()
   if (fresh) return null
+  return readReceipt(db, slot, hash, true)
+}
+// Lookup cannot generate, change a score or reserve a slot. A missing row
+// after a failed claim is a concurrency race, not permission to generate.
+export async function readReceipt(db: Database, slot: string, hash: string, contended = false) {
   const item = await db
-    .prepare('SELECT digest,ciphertext FROM hl_receipts WHERE slot=?')
-    .bind(slot)
+    .prepare('SELECT digest,ciphertext FROM hl_receipts WHERE slot=? AND expires>?')
+    .bind(slot, now())
     .first<{ digest: string; ciphertext: string | null }>()
-  if (item?.digest === hash && item.ciphertext) return item.ciphertext
+  if (!item) {
+    if (contended) throw new ServiceError(429, '正在確認上一則訊息，請稍候。', 2)
+    return null
+  }
+  if (item.digest === hash && item.ciphertext) return item.ciphertext
   if (item?.digest === hash) throw new ServiceError(429, '上一則訊息仍在處理。', 3)
   throw new ServiceError(409, '本回合已送出，請重新配對。')
 }

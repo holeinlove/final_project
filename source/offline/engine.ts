@@ -163,7 +163,9 @@ async function lookup(): Promise<ModelChoice[] | undefined> {
           ? '服務暫時受限，稍後再試。'
           : first !== google
             ? '主模型暫停，目前優先使用 ' + cloudNames[first] + '。'
-            : '自動備援，聊天中會顯示實際回覆的模型。',
+            : ids.includes(glm)
+              ? '僅以 GLM-4.7-Flash 備援，聊天中顯示實際模型。'
+              : '只使用 Gemini 3.5 Flash-Lite。',
         blocked: !first,
       })
     if (ids.includes(glm))

@@ -26,6 +26,33 @@ try {
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
     p.setDefaultTimeout(30000)
+    // Chrome does not keep a retrievable protocol body for an event stream.
+    // Observe the same stream via a clone, keeping credentials and tokens out
+    // of the report, and compare its final result with the animation and UI.
+    await p.addInitScript(() => {
+      const fetch = window.fetch.bind(window)
+      window.fetch = async (...args) => {
+        const response = await fetch(...args)
+        if (
+          response.url.endsWith('/api/game') &&
+          response.headers.get('content-type')?.includes('text/event-stream')
+        ) {
+          window.observedTurn = response
+            .clone()
+            .text()
+            .then((body) => {
+              const event = body
+                .split(/\r?\n/)
+                .filter((row) => row.startsWith('data:'))
+                .map((row) => JSON.parse(row.slice(5)))
+                .at(-1)
+              return event?.type === 'done' ? { reply: event.data.reply, score: event.data.score } : null
+            })
+            .catch(() => null)
+        }
+        return response
+      }
+    })
     await p.goto(host)
     await p.getByLabel('遊戲設定').click()
     await p.getByRole('button', { name: '關閉事件' }).click()
@@ -56,7 +83,14 @@ try {
       await click('send')
       const response = await wait
       assert.equal(response.status(), 200)
-      const data = await response.json()
+      assert.match(response.headers()['content-type'], /text\/event-stream/)
+      await p.waitForFunction(() => !!window.observedTurn)
+      const data = await p.evaluate(async () => {
+        const result = await window.observedTurn
+        delete window.observedTurn
+        return result
+      })
+      assert.ok(data?.reply, 'stream must have a completed turn')
       await field.waitFor()
       await p.waitForTimeout(880)
       const mood = await rig.getAttribute('data-emotion')

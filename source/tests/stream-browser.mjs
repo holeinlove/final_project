@@ -23,6 +23,8 @@ const attempts = [],
   problems = [],
   jobs = []
 const bubbles = ['海邊的夕陽很美耶！', '你騎了 3.5 公里嗎？', '我也想聽那段海浪聲', '聽起來很放鬆']
+let fault = 'none'
+let recovered = 0
 let finished = false
 let origin
 const worker = createWorker(async (_url, init) => {
@@ -30,6 +32,26 @@ const worker = createWorker(async (_url, init) => {
   assert.equal(args.stream, true)
   attempts.push(args.model)
   const call = attempts.length
+  if (fault === 'busy') {
+    await delay(200)
+    return Response.json({ error: { message: 'busy' } }, { status: 429, headers: { 'Retry-After': '1' } })
+  }
+  if (fault === 'lost' || fault === 'fixed') {
+    await delay(250)
+    return Response.json({
+      choices: [
+        {
+          finish_reason: 'stop',
+          message: {
+            content: JSON.stringify({
+              reply: fault === 'lost' ? '海面上的月光一定很漂亮。' : '我也喜歡清晨安靜的天空。',
+              emotion: 'happy',
+            }),
+          },
+        },
+      ],
+    })
+  }
   return new Response(
     new ReadableStream({
       async start(c) {
@@ -87,6 +109,7 @@ const server = createServer(async (req, res) => {
     headers.set('Origin', upstream)
     headers.set('CF-IPCountry', 'TW')
     const isTurn = data.op === 'turn'
+    if (data.op === 'recover') recovered++
     if (isTurn) {
       assert.equal(headers.get('accept'), 'text/event-stream')
       requests.push({ id: data.id, turn: data.turn, elapsed: data.elapsed })
@@ -100,6 +123,13 @@ const server = createServer(async (req, res) => {
     for await (const block of response.body) {
       // Lose only the receipt, after the server has already committed turn 2.
       if (isTurn && requests.length === 2 && new TextDecoder().decode(block).includes('"type":"done"')) break
+      if (
+        isTurn &&
+        fault === 'lost' &&
+        (!response.headers.get('content-type')?.includes('event-stream') ||
+          new TextDecoder().decode(block).includes('"type":"done"'))
+      )
+        break
       res.write(block)
     }
     res.end()
@@ -229,22 +259,85 @@ try {
   assert.deepEqual(await read(), ['晚風也很舒服呀！', '你比較喜歡早上嗎？'])
   assert.notEqual(attempts[2], attempts[3])
   await snap('fallback')
+  assert.deepEqual(attempts, [
+    'gemini-3.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'glm-4.7-flash',
+  ])
+  sqlite.exec("DELETE FROM hl_usage WHERE scope LIKE 'cool:%'")
+  fault = 'lost'
+  const retry = () => p.getByRole('button', { name: /重試/ }).click()
+  await send('昨天晚上我還看到月亮倒映在海面上。')
+  await retry()
+  await p.getByTestId('recover').waitFor()
+  await snap('lost-twice')
+  await click('recover')
+  await fields.waitFor()
+  assert.deepEqual(await read(), ['海面上的月光一定很漂亮。'])
+  assert.equal(attempts.length, 5)
+  assert.equal(recovered, 1)
+  assert.equal(await p.locator('.line.me').count(), 4)
+  assert.deepEqual(requests.at(-1), requests.at(-2))
+  console.log('PASS two lost receipts, single model call, read-only recovery')
+  const before = await p.getByTestId('score').innerText()
+  fault = 'busy'
+  const unsent = '早上我有去海邊，想看日出。'
+  await p.waitForTimeout(1100)
+  await send(unsent)
+  await p.locator('.problem').waitFor()
+  const paused = await p.locator('.stats').innerText()
+  await retry()
+  await p.getByTestId('recover').waitFor()
+  assert.equal(await p.getByTestId('score').innerText(), before)
+  assert.equal(await p.locator('.stats').innerText(), paused)
+  assert.equal(await p.locator('textarea').inputValue(), unsent)
+  assert.equal(await p.locator('.line.me').count(), 5)
+  await snap('retained')
+  const lastSent = requests.at(-1)
+  const nCalls = attempts.length
+  await click('recover')
+  await fields.waitFor()
+  assert.equal(attempts.length, nCalls)
+  assert.equal(recovered, 2)
+  assert.equal(await fields.inputValue(), unsent)
+  assert.equal(await p.locator('.line.me').count(), 4)
+  assert.equal(await p.getByTestId('score').innerText(), before)
+  assert.equal(await p.locator('.stats').innerText(), paused)
+  await snap('restored')
+  fault = 'fixed'
+  await p.waitForTimeout(550)
+  await send('我還是喜歡清晨安靜的天空。')
+  await fields.waitFor()
+  assert.equal(requests.at(-1).turn, lastSent.turn)
+  assert.notEqual(requests.at(-1).id, lastSent.id)
+  assert.ok(requests.at(-1).elapsed >= lastSent.elapsed + 480)
+  assert.equal(await p.locator('.line.me').count(), 5)
+  assert.equal(attempts.length, nCalls + 1)
+  assert.deepEqual(await read(), ['我也喜歡清晨安靜的天空。'])
+  await snap('resumed')
+  console.log('PASS 429 twice, draft restored, game time retained, amended line scored once')
+
   await click('leave')
   await click('settle')
   await p.getByTestId('result').waitFor()
   const download = p.waitForEvent('download')
   await p.getByRole('button', { name: '下載紀錄' }).click()
   const log = JSON.parse(await readFile(await (await download).path(), 'utf8'))
-  assert.equal(log.logs.length, 3)
+  assert.equal(log.logs.length, 5)
+  assert.equal(
+    log.logs.some((row) => row.text === unsent),
+    false,
+  )
   assert.equal(log.logs[0].text, line)
   assert.deepEqual(log.logs[0].messages, bubbles)
   assert.deepEqual(
     log.logs.map((l) => l.modelId),
-    [attempts[0], attempts[1], attempts[3]],
+    [attempts[0], attempts[1], attempts[3], attempts[4], attempts.at(-1)],
   )
   assert.doesNotMatch(JSON.stringify(log), /先暫時這樣回覆|fake-google|fake-glm|SESSION_SECRET/)
   assert.deepEqual(problems, [])
-  console.log('PASS fallback and final report, three scored turns')
+  console.log('PASS fallback and final report, five scored turns')
 } catch (e) {
   await snap('failure')
   console.error(problems)

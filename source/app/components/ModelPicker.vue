@@ -94,8 +94,7 @@ async function choose() {
         <details>
           <summary>對話如何處理</summary>
           <p v-if="option.id === 'cloud'">
-            優先使用 Gemini 3.5 Flash-Lite。若服務受限，依序嘗試 3.8 Flash、4 Hydrogen、3.6 Flash 及
-            GLM-4.7-Flash。只在
+            優先使用 Gemini 3.5 Flash-Lite。若主模型無法回覆，只會改用 GLM-4.7-Flash。只在
             <a
               href="https://ai.google.dev/gemini-api/docs/available-regions"
               target="_blank"

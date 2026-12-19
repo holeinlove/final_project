@@ -1,5 +1,5 @@
 import test from 'node:test'
-import { modelReply } from '../server/cloud/completion'
+import { completeChat, modelReply, type CallInfo } from '../server/cloud/completion'
 import { names } from '../shared/data'
 import assert from 'node:assert/strict'
 import { cloudFixture } from './cloud-fixture'
@@ -164,7 +164,7 @@ test('Google key and GLM key are isolated, same-turn receipt is idempotent and f
     /小琉球|測試暱稱|測試個性/,
   )
 })
-test('quota refusals carry the same turn through all four requested Gemini IDs to GLM', async () => {
+test('quota refusal hands the same turn from Lite directly to GLM', async () => {
   const { request, calls } = fixture((id) =>
     id === glm
       ? ok('這個問題你有自己的看法嗎？')
@@ -225,15 +225,15 @@ test('one admission per unavailable route, no repeated generation during cooldow
   const first = await f.request(send)
   assert.equal(first.code, 429)
   assert.ok(Number(first.r.headers.get('Retry-After')) >= 89)
-  assert.equal(f.calls.length, 5)
+  assert.equal(f.calls.length, 2)
   assert.deepEqual(
     f.calls.map((x) => x.model),
-    [...googleModels.slice(0, 2), glm, ...googleModels.slice(2)],
+    ['gemini-3.5-flash-lite', 'glm-4.7-flash'],
   )
   assert.deepEqual((await f.request()).data.usable, [])
   const repeat = await f.request(send)
   assert.equal(repeat.code, 429)
-  assert.equal(f.calls.length, 5)
+  assert.equal(f.calls.length, 2)
   const report = await f.request({ op: 'end', token, elapsed: 0 })
   assert.equal(report.data.turn, 0)
   assert.equal(report.data.score, 35)
@@ -291,6 +291,7 @@ test(
     const first = JSON.parse((await frames.next()).value!)
     assert.deepEqual(first, { type: 'preview', messages: ['你有買水果嗎？'] })
     assert.equal((await request(b)).code, 429)
+    assert.equal((await request({ ...b, op: 'recover' })).code, 429)
     await writer.write(chunk('是想吃點甜的\\n我剛吃了芒果","emotion":"happy"}', 'stop'))
     const next = []
     for await (const event of frames) next.push(JSON.parse(event))
@@ -360,14 +361,101 @@ test('provider refusals and quota events keep retry instructions and never expos
   }
 })
 
-test('two unavailable Google models reach GLM without exhausting every same-host route', async () => {
+test('one unavailable Lite request goes directly to GLM', async () => {
   const f = fixture((id) => (id === glm ? ok('我很喜歡聽海浪的聲音。') : new Response(null, { status: 503 })))
   const { data } = await f.request(start)
   const result = await f.request(turn(data.token, '最近喜歡去海邊散步'))
   assert.equal(result.data.reply?.modelId, glm)
   assert.deepEqual(
     f.calls.map((x) => x.model),
-    [...googleModels.slice(0, 2), glm],
+    ['gemini-3.5-flash-lite', 'glm-4.7-flash'],
   )
   assert.equal(result.data.turn, 1)
+})
+
+test('retired Google models remain disabled even with the previous environment and an old client', async () => {
+  const f = fixture(() => new Response(null, { status: 503 }))
+  Object.assign(f.env, { GEMINI_FALLBACK_MODELS: 'gemini-3.8-flash,gemini-4-hydrogen,gemini-3.6-flash' })
+  const allowed = ['gemini-3.5-flash-lite', 'glm-4.7-flash']
+  assert.deepEqual((await f.request()).data.models, allowed)
+  const token = (await f.request(start)).data.token
+  assert.equal((await f.request(turn(token, '去散步嗎？'))).code, 503)
+  assert.deepEqual(
+    f.calls.map((row) => row.model),
+    allowed,
+  )
+  assert.deepEqual(routes({ ...f.env, chat_API: undefined }, 'TW'), [allowed[0]])
+  assert.deepEqual(routes({ ...f.env, GEMINI_MODEL: 'gemini-4-hydrogen' }, 'TW'), [glm])
+  assert.deepEqual(routes({ ...f.env, ZAI_API_KEY: undefined }, 'TW'), [glm])
+})
+test('a failed primary and backup do not spend a turn, and service recovery reuses the receipt', async () => {
+  let online = false
+  const f = fixture(() => (online ? ok('去河邊散步很舒服耶。') : new Response(null, { status: 503 })))
+  const game = (await f.request(start)).data
+  const msg = turn(game.token, '我去河邊走了一圈')
+  assert.equal((await f.request(msg)).code, 503)
+  assert.equal(f.calls.length, 2)
+  online = true
+  assert.equal((await f.request(msg)).code, 429)
+  assert.equal(f.calls.length, 2)
+  f.sqlite.exec("DELETE FROM hl_usage WHERE scope LIKE 'cool:%'")
+  const done = await f.request(msg)
+  assert.equal(done.data.turn, 1)
+  assert.equal(done.data.reply?.modelId, 'gemini-3.5-flash-lite')
+  assert.equal((await f.request(msg)).data.token, done.data.token)
+  assert.equal(f.calls.length, 3)
+})
+test('a silent Lite call aborts before switching to the only backup and emits a startup timeout', async (t) => {
+  const { env } = cloudFixture()
+  const audit: CallInfo[] = []
+  const starts: string[] = []
+  const ready: Array<() => void> = []
+  const wait = [0, 1].map(() => new Promise<void>((resolve) => ready.push(resolve)))
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() })
+  const request = completeChat(
+    env,
+    [...googleModels, glm],
+    [{ role: 'system', content: 'test' }],
+    audit,
+    async (_url, init) =>
+      new Promise<Response>((_resolve, reject) => {
+        const id = starts.length
+        starts.push(JSON.parse(String(init?.body)).model)
+        init?.signal?.addEventListener('abort', () => reject(Error('timeout')), { once: true })
+        ready[id]()
+      }),
+  )
+  const stopped = assert.rejects(request, { status: 504, message: /第一段/ })
+  await wait[0]
+  t.mock.timers.tick(9499)
+  assert.deepEqual(starts, ['gemini-3.5-flash-lite'])
+  t.mock.timers.tick(1)
+  await wait[1]
+  t.mock.timers.tick(9000)
+  await stopped
+  assert.deepEqual(starts, ['gemini-3.5-flash-lite', 'glm-4.7-flash'])
+  assert.deepEqual(
+    audit.map((x) => x.result),
+    ['first-timeout', 'first-timeout'],
+  )
+})
+
+test('recover is read-only for uncommitted turns, restores exact lost replies and rejects stale context', async () => {
+  const { request, calls, sqlite } = fixture()
+  const initial = (await request(start)).data
+  const b = turn(initial.token, '今天陽光很好。')
+  const recover = { ...b, op: 'recover' }
+  const empty = await request(recover)
+  assert.deepEqual(empty.data, { uncommitted: true })
+  assert.equal(calls.length, 0)
+  assert.deepEqual(sqlite.prepare('SELECT slot FROM hl_receipts').all(), [])
+  const result = await request(b)
+  assert.equal(result.data.turn, 1)
+  const found = await request(recover)
+  assert.deepEqual(found.data, result.data)
+  assert.equal((await request({ ...recover, text: '不同的句子' })).code, 409)
+  assert.equal((await request(recover, origin, '1a'.repeat(16))).code, 410)
+  assert.equal((await request({ ...recover, elapsed: b.elapsed + 1 })).code, 409)
+  assert.equal((await request({ ...recover, text: 'X'.repeat(301) })).code, 400)
+  assert.equal(calls.length, 1)
 })

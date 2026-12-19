@@ -172,3 +172,112 @@ test('partial corrections preserve the recipient and item, unrelated colours do 
   const s = withHistory(['我買了藍色圍巾給妹妹', '我剛說錯了，家裡的貓是橘色的。', '妹妹其實是喜歡綠色。'])
   assert.deepEqual(personal(s, q).gift, { owner: '妹妹', item: '藍色圍巾', at: 0 })
 })
+
+test('live reproduction: abbreviated pet renames survive a topic switch and a misleading model answer', async () => {
+  const q = '你還記得剛剛是誰把遊戲按暫停嗎？牠叫什麼？'
+  for (const change of [
+    '欸打錯，是布布，不是布丁。',
+    '不是布丁，是布布。',
+    '我說錯了，是布布。',
+    '更正，牠叫布布，不是布丁。',
+    '更正一下，叫布布才對。',
+    '貓咪其實叫布布，布丁是我剛才吃的點心。',
+    '我打錯字了，是布布不是布丁。',
+  ]) {
+    const s = withHistory(
+      ['我家的貓叫布丁，剛剛一腳把遊戲按暫停了。', change, '我今天有點累，只想有人聽我說，先不用給我建議。'],
+      0,
+    )
+    assert.equal(personal(s, q).animal?.item, '布布', change)
+    assert.match(conversation(s, q, false).at(-1)!.content, /叫「布布」/, change)
+    assert.equal(validateRecall(s, q, '布布呀，牠幫你按下暫停。'), undefined)
+    const stale = await ai(s, q, '是布丁，剛剛記錯了。')
+    assert.match(stale.logs.at(-1)!.messages.join(''), /布布/)
+    const correct = await ai(s, q, '布布呀，牠幫你按下暫停。')
+    assert.equal(correct.logs.at(-1)!.responseSource, 'AI')
+  }
+})
+test('a change in a different fact never renames a pet, and a sole retraction clears the stale name', () => {
+  const a = '我家的貓叫布丁。'
+  for (const correction of [
+    '更正，我是週日下午去。',
+    '打錯，是綠色，不是藍色。',
+    '打錯，牠是橘色的。',
+    '更正，是朋友不是室友。',
+    '我買了蛋糕',
+    '打錯了，我叫傑森。',
+    '打錯，是週日。',
+    '朋友家的貓叫小花。',
+    '我家的貓是橘色的。',
+  ]) {
+    assert.equal(personal(withHistory([a]), correction).animal?.item, '布丁', correction)
+  }
+  assert.equal(
+    personal(withHistory([a, '剛剛說錯了，牠不叫布丁。']), '你還記得我的貓叫什麼嗎？').animal,
+    undefined,
+  )
+  assert.equal(personal(withHistory([a, '我去市場買小吃。']), '更正，是果凍。').animal?.item, '布丁')
+})
+test('live reproduction: correct a scarf in its own clause, independent of personal preferences', async () => {
+  const q = '還記得我要送誰什麼禮物嗎？顏色也要說喔。'
+  for (const correction of [
+    '打錯字了，圍巾是綠色的，藍色是我自己喜歡的顏色。',
+    '更正，雖然我偏好藍色，但圍巾是綠色的。',
+    '打錯了，圍巾是綠色的，我的外套是紅色的。',
+    '更正，是綠色的圍巾。藍色是我最愛的。',
+  ]) {
+    const s = withHistory([
+      '我挑了一條藍色圍巾送妹妹，下禮拜是她生日。',
+      correction,
+      '換個話題，你會比較喜歡下雨天還是晴天？',
+    ])
+    assert.deepEqual(personal(s, q).gift, { owner: '妹妹', item: '綠色圍巾', at: 1 }, correction)
+    const corrected = await ai(s, q, '記得呀，你要送妹妹藍色圍巾。')
+    assert.match(corrected.logs.at(-1)!.messages.join(''), /妹妹綠色圍巾/)
+    assert.equal((await ai(s, q, '你要送妹妹一條綠色的圍巾。')).logs.at(-1)!.responseSource, 'AI')
+  }
+})
+test('a correct direct answer can include a secondary fact without being replaced', () => {
+  const q = '還記得我要送誰什麼禮物嗎？顏色也要說喔。'
+  const s = withHistory(['我挑了一條綠色圍巾送妹妹。', '我喜歡藍色，媽媽喜歡紅色。'])
+  assert.equal(validateRecall(s, q, '你要送妹妹綠色圍巾，你自己則喜歡藍色。'), undefined)
+  assert.equal(validateRecall(s, q, '你要送妹妹綠色圍巾，媽媽喜歡紅色。'), undefined)
+  assert.ok(validateRecall(s, q, '要送媽媽綠色圍巾。'))
+  assert.ok(validateRecall(s, q, '你喜歡綠色圍巾，要送妹妹藍色圍巾。'))
+})
+
+test('separate a shared purchase and an earlier birthday present across corrections', async () => {
+  const s = withHistory([
+    '我挑了一條藍色圍巾送妹妹，下禮拜是她生日。',
+    '打錯字了，圍巾是綠色的，藍色是我自己喜歡的顏色。',
+    '換個話題，你會比較喜歡下雨天還是晴天？',
+    '我買了兩塊檸檬塔，一塊給哥哥，一塊自己吃。',
+    '更正，另一塊是留給姐姐，哥哥根本不吃酸的。',
+    '我今天有點累，只想有人聽我說，先不用給我建議。',
+  ])
+  const question = '另一塊檸檬塔最後是留給誰？'
+  const data = personal(s, question)
+  assert.equal(data.gift?.owner, '妹妹')
+  assert.equal(data.gift?.item, '綠色圍巾')
+  assert.equal(data.share?.owner, '姐姐')
+  assert.equal(data.share?.item, '檸檬塔')
+  assert.match(conversation(s, question, false).at(-1)!.content, /檸檬塔」留給「姐姐/)
+  assert.doesNotMatch(conversation(s, question, false).at(-1)!.content, /圍巾/)
+  assert.equal((await ai(s, question, '是留給姐姐的喔。')).logs.at(-1)?.responseSource, 'AI')
+  assert.match(validateRecall(s, question, '你說哥哥呀。')!, /姐姐/)
+  const older = '你還記得我打算送誰圍巾嗎？'
+  assert.match(validateRecall(s, older, '姐姐呀。')!, /妹妹綠色圍巾/)
+  const other = withHistory([
+    '我挑了一條紅色的圍巾給媽媽',
+    '我做了兩杯拿鐵，一杯給同學，一杯給我自己。',
+    '改成另一杯給室友。',
+  ])
+  assert.equal(personal(other, '誰喝拿鐵？').share?.owner, '室友')
+  assert.equal(personal(other, '誰喝拿鐵？').gift?.owner, '媽媽')
+})
+test('an introduction and a separate follow-up question can be in one message', () => {
+  const s = withHistory(['我家的狗狗叫泡泡，你喜歡小狗嗎？', '我買了紅色耳環給姐姐。妳覺得呢？'])
+  assert.equal(personal(s, '你記得我的狗叫什麼嗎？').animal?.item, '泡泡')
+  assert.equal(personal(s, '我送姐姐什麼？').gift?.item, '紅色耳環')
+  assert.equal(personal(fixture(), '如果我買綠色帽子給妹妹，你覺得怎樣？').gift, undefined)
+})

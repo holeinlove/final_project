@@ -16,7 +16,6 @@ export type Bindings = {
   chat_API?: string
   GEMINI_BASE_URL?: string
   GEMINI_MODEL?: string
-  GEMINI_FALLBACK_MODELS?: string
 }
 export class ServiceError extends Error {
   constructor(
@@ -55,10 +54,8 @@ export function routes(env: Bindings, region = ''): CloudModel[] {
     (!env.GEMINI_MODEL || env.GEMINI_MODEL === googleModels[0])
   ) {
     ids.push(googleModels[0])
-    const requested = (env.GEMINI_FALLBACK_MODELS ?? googleModels.slice(1).join(','))
-      .split(',')
-      .map((x) => x.trim())
-    for (const id of googleModels.slice(1)) if (requested.includes(id)) ids.push(id)
+    // The Google allowlist is intentionally closed. Old fallback settings
+    // cannot reactivate another model, even for a previously opened game.
   }
   if (env.chat_API?.trim()) ids.push(glm)
   return ids

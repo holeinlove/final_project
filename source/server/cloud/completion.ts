@@ -1,6 +1,6 @@
 import * as OpenCC from 'opencc-js/cn2t'
 import { emotions, names } from '../../shared/data'
-import { glm, type CloudModel } from '../../shared/cloud'
+import { glm, googleModels, type CloudModel } from '../../shared/cloud'
 import { parseReply, turnSchema, type ChatLine, type Generation } from '../lib/dialogue'
 import { family, googleBase, glmEndpoint, ServiceError, type Bindings } from './config'
 import { readCompletion, refused } from '../lib/modelStream'
@@ -40,7 +40,7 @@ export function chatBody(model: CloudModel, history: ChatLine[]) {
         messages,
         stream: true,
         max_tokens: 850,
-        reasoning_effort: model === 'gemini-3.6-flash' ? 'minimal' : 'low',
+        reasoning_effort: 'low',
         response_format: {
           type: 'json_schema',
           json_schema: { name: 'heartline_reply', strict: true, schema: turnSchema },
@@ -158,7 +158,7 @@ async function invoke(
                         : e instanceof TypeError
                           ? 'fetch-type'
                           : 'network'
-    throw new ModelFailure(reason, 15, !['timeout', 'first-timeout', 'network'].includes(reason))
+    throw new ModelFailure(reason, 5, !['timeout', 'first-timeout', 'network'].includes(reason))
   } finally {
     ctrl.close()
   }
@@ -201,11 +201,11 @@ async function invoke(
         ) ||
         code === '1301'
       )
-        throw new ServiceError(422, '這句話無法由雲端服務處理，請結算本局或重新配對。')
+        throw new ServiceError(422, '雲端服務無法處理這句話，請取回修改。')
       if (/api key|authentication|unauthenticated|credential/i.test(String(error?.error?.message)))
         throw new ModelFailure('auth', 180, true)
     }
-    throw new ModelFailure(String(status), waitSeconds(wait, 25))
+    throw new ModelFailure(String(status), waitSeconds(wait, status >= 500 ? 5 : 25))
   }
   try {
     const data = packet as {
@@ -215,7 +215,7 @@ async function invoke(
     if (!data) throw new ModelFailure('packet', 10)
     const item = data.choices?.[0]
     if (refused(data)) {
-      throw new ServiceError(422, '雲端服務無法回覆這則內容。可以結束本局或另開練習。')
+      throw new ServiceError(422, '雲端服務無法回覆這則內容，請取回修改。')
     }
     if (item?.finish_reason === 'length') throw new ModelFailure('length', 12)
     if (typeof item?.message?.content !== 'string' || !item.message.content.trim())
@@ -248,74 +248,48 @@ export async function completeChat(
   const db = env.DB
   const cool = await cooldowns(db)
   const end = Date.now() + turnMs
-  let next = Infinity
-  // A provider refusing to start (quota, maintenance or unavailable ID)
-  // is skipped for its cooldown. No model is called twice in a request.
-  // Only one replacement generation is allowed after an ambiguous failure.
-  let attempts = 0
-  const candidates = [...new Set(order)]
-  while (candidates.length) {
-    const model = candidates.shift()!
-    if (attempts >= 2) break
-    const left = remaining(cool, model)
-    if (left > 0) {
-      next = Math.min(left, next)
-      continue
-    }
+  // Exactly one allowed Google ID. Never expand a stale environment or
+  // client-provided list. A GLM-only game cannot switch back to Google.
+  const allowed = [...googleModels, glm].filter((m) => order.includes(m))
+  if (!allowed.length) throw new ServiceError(503, '目前沒有可用的雲端模型。')
+  for (const model of allowed) {
+    if (remaining(cool, model)) continue
     const timeLeft = end - Date.now()
     if (timeLeft < 1800) break
     await consume(db, 'requests', 60, 90)
     await consume(db, 'requests', 86400, 2400)
     try {
-      // Fail over a silent startup sooner. Only real visible model delta
-      // content switches the watchdog to its longer inter-chunk window.
-      const another = candidates.some((id) => remaining(cool, id) === 0)
-      const first =
-        model === glm
-          ? order.length === 1
-            ? idleMs
-            : 12000
-          : another
-            ? audit.length
-              ? 6500
-              : 9500
-            : audit.length
-              ? 9500
-              : idleMs
+      // Do not run both hosts in parallel. Cap silent startup across both
+      // attempts, but allow a slow stream to finish while text is arriving.
+      const another = model !== glm && allowed.includes(glm) && !remaining(cool, glm)
+      const first = audit.length ? 9000 : another ? 9500 : 14000
       const result = await invoke(env, model, messages, transport, timeLeft, first, preview)
       audit.push({ model, result: 'ok' })
       return result
     } catch (e) {
       preview?.([])
       if (!(e instanceof ModelFailure)) throw e
-      if (!/^(?:404|429(?:-\d+)?|503)$/.test(e.reason)) attempts++
-      // A stalled Google route or consecutive service outages should not
-      // consume both generation attempts before trying the alternate host.
-      // Quota/unknown-ID responses retain the configured order.
-      if (
-        model !== glm &&
-        candidates.includes(glm) &&
-        remaining(cool, glm) === 0 &&
-        (e.reason.endsWith('timeout') || (e.reason === '503' && audit.some((a) => a.result === '503')))
-      ) {
-        candidates.splice(candidates.indexOf(glm), 1)
-        candidates.unshift(glm)
-      }
       const name = e.group ? family(model) : model
       audit.push({ model, result: e.reason })
       await pause(db, name, e.wait)
       cool.set(name, Math.floor(Date.now() / 1000) + e.wait)
-      next = Math.min(e.wait, next)
     }
   }
-  const allowed = order.some((m) => remaining(cool, m) === 0 && !audit.some((x) => x.model === m))
-  const seconds = allowed ? 1 : Math.max(1, Math.ceil(Number.isFinite(next) ? next : 15))
-  const exceeded = audit.some((a) => a.result.startsWith('429')) || !audit.length
+  // A short primary cooldown can expire while the alternate host is busy.
+  // Calculate the remaining wait now, not at the time of the first failure.
+  const seconds = Math.max(1, Math.min(...allowed.map((m) => remaining(cool, m))))
+  const quota = audit.some((a) => a.result.startsWith('429')) || !audit.length
+  const stalled = audit.some((a) => a.result === 'timeout')
+  const silent = audit.some((a) => a.result === 'first-timeout')
   throw new ServiceError(
-    exceeded ? 429 : 503,
-    exceeded
+    quota ? 429 : stalled || silent ? 504 : 503,
+    quota
       ? '雲端服務暫時受限，已保留這句話並暫停計時。'
-      : '雲端模型暫時沒有回覆，已保留這句話並暫停計時。',
+      : stalled
+        ? '回覆傳輸途中停頓過久，已保留原句並暫停計時。'
+        : silent
+          ? '等候第一段回覆逾時，已保留原句並暫停計時。'
+          : '雲端模型暫時沒有回覆，已保留這句話並暫停計時。',
     seconds,
   )
 }

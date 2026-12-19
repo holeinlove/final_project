@@ -38,7 +38,6 @@ export function cloudFixture() {
     chat_API: 'fake-glm-credential',
     GEMINI_MODEL: googleModels[0],
     GEMINI_BASE_URL: googleBase,
-    GEMINI_FALLBACK_MODELS: googleModels.slice(1).join(','),
   }
   return { env, sqlite }
 }

@@ -62,7 +62,8 @@ const error = ref(''),
   retrySeconds = ref(0),
   tries = ref(0),
   dead = ref(false),
-  finishing = ref(false)
+  finishing = ref(false),
+  checking = ref(false)
 const confirmExit = ref(false),
   typing = ref(false),
   slowReply = ref(false),
@@ -85,6 +86,9 @@ let audio: AudioContext | undefined
 let inFlight: AbortController | undefined
 let playback: TypingQueue | undefined
 let waitingSince = 0
+// Editing an uncommitted message must not erase the time already spent
+// composing it. Keep both the event clock and server elapsed in sync.
+let carriedMs = 0
 function tone() {
   if (!props.sound || !audio || audio.state !== 'running') return
   const wave = audio.createOscillator(),
@@ -117,7 +121,7 @@ function tick() {
   if (phase.value !== 'ready') return
   const snap = clock.read()
   left.value = snap.left
-  elapsed.value = snap.elapsed
+  elapsed.value = carriedMs + snap.elapsed
   if (left.value <= 0) void finish()
 }
 async function showMessages(messages: string[], opening = false, queue?: TypingQueue) {
@@ -157,6 +161,7 @@ async function showMessages(messages: string[], opening = false, queue?: TypingQ
     return
   }
   pending = null
+  carriedMs = 0
   elapsed.value = 0
   phase.value = 'ready'
   await nextTick()
@@ -170,10 +175,11 @@ const privacyNotice = computed(() => props.usesCloud && props.mode === 'live' &&
 function issue(e: unknown) {
   const problem = e instanceof ApiIssue ? e : new ApiIssue('網路連線中斷，計時已暫停。', 0, 0)
   error.value = problem.message
-  if (problem.status === 422) tries.value = 2
+  if (problem.status === 422 || problem.status === 400) tries.value = 2
   retryAt.value = Date.now() + problem.retry * 1000
   dead.value = problem.status === 410 || problem.status === 409
   phase.value = 'error'
+  slowReply.value = false
   if (pending && !finishing.value) {
     draft.value = pending.text
     resize()
@@ -182,6 +188,78 @@ function issue(e: unknown) {
   read.value = false
   tick()
   void scrollDown()
+}
+function createQueue(): TypingQueue | undefined {
+  return props.mode === 'live'
+    ? new TypingQueue(
+        (text) => {
+          if (killed) return
+          if (waitingSince) waitingSince = Date.now()
+          slowReply.value = false
+          push('them', text)
+          tone()
+        },
+        (count) => {
+          if (killed) return
+          lines.value.splice(-count)
+          void scrollDown()
+        },
+      )
+    : undefined
+}
+async function recover() {
+  if (
+    killed ||
+    phase.value !== 'error' ||
+    !pending ||
+    finishing.value ||
+    dead.value ||
+    retrySeconds.value ||
+    !props.usesCloud ||
+    checking.value ||
+    confirmExit.value
+  )
+    return
+  const previous = pending
+  phase.value = 'pending'
+  checking.value = true
+  error.value = ''
+  try {
+    const result = await request<PublicState | { uncommitted: true }>({ op: 'recover', ...previous })
+    if (killed) return
+    if ('uncommitted' in result && result.uncommitted === true) {
+      // No inference is made here. Put the original line back into the
+      // composer; only a new explicit Send can start another delivery.
+      if (lines.value.at(-1)?.side === 'me') lines.value.pop()
+      carriedMs = previous.elapsed
+      elapsed.value = carriedMs
+      pending = null
+      draft.value = previous.text
+      phase.value = 'ready'
+      resize()
+      await nextTick()
+      if (killed) return
+      clock.resume()
+      tick()
+      field.value?.focus({ preventScroll: true })
+      void scrollDown()
+      return
+    }
+    if (!('token' in result) || !result.reply?.messages.length || result.turn !== previous.turn)
+      throw new ApiIssue('暫時無法確認本回合，請再查一次。', 503, 3)
+    draft.value = ''
+    resize()
+    state.value = result
+    const queue = createQueue()
+    playback = queue
+    checking.value = false
+    await showMessages(result.reply.messages, false, queue)
+  } catch (e) {
+    if (!killed) issue(e)
+  } finally {
+    checking.value = false
+    playback = undefined
+  }
 }
 async function send(retry = false) {
   if (retry) {
@@ -202,7 +280,7 @@ async function send(retry = false) {
       void audio.resume().catch(() => {})
     }
     const snap = clock.pause()
-    elapsed.value = snap.elapsed
+    elapsed.value = carriedMs + snap.elapsed
     left.value = snap.left
     if (left.value <= 0) {
       await finish()
@@ -212,7 +290,7 @@ async function send(retry = false) {
     pending = {
       text: draft.value.trim(),
       token: state.value.token,
-      elapsed: snap.elapsed,
+      elapsed: elapsed.value,
       turn: state.value.turn + 1,
       id: crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),
     }
@@ -230,23 +308,7 @@ async function send(retry = false) {
   const started = Date.now()
   const controller = new AbortController()
   inFlight = controller
-  const queue =
-    props.mode === 'live'
-      ? new TypingQueue(
-          (text) => {
-            if (killed) return
-            if (waitingSince) waitingSince = Date.now()
-            slowReply.value = false
-            push('them', text)
-            tone()
-          },
-          (count) => {
-            if (killed) return
-            lines.value.splice(-count)
-            void scrollDown()
-          },
-        )
-      : undefined
+  const queue = createQueue()
   playback = queue
   waitingSince = queue ? started : 0
   slowReply.value = false
@@ -287,7 +349,7 @@ function resize() {
 }
 async function finish() {
   if ((finishing.value && phase.value !== 'error') || killed) return
-  if (phase.value === 'ready') elapsed.value = clock.pause().elapsed
+  if (phase.value === 'ready') elapsed.value = carriedMs + clock.pause().elapsed
   finishing.value = true
   phase.value = 'closing'
   confirmExit.value = false
@@ -408,7 +470,8 @@ onBeforeUnmount(() => {
             <div>
               <b>{{ person.name }}</b>
               <p role="status" aria-live="polite">
-                <span v-if="typing" data-testid="typing">對方正在輸入中...</span>
+                <span v-if="checking" data-testid="checking">正在查詢上一則回覆…</span>
+                <span v-else-if="typing" data-testid="typing">對方正在輸入中...</span>
                 <template v-else>
                   {{
                     mode === 'demo'
@@ -460,7 +523,10 @@ onBeforeUnmount(() => {
         <div v-if="error" class="problem" role="alert">
           <p>
             {{ error }}
-            <span v-if="!finishing">本回合尚未計分。</span>
+            <span v-if="!finishing && !dead && tries >= 2 && usesCloud">
+              可查回已完成的回覆，未送達的訊息會退回輸入框。
+            </span>
+            <span v-else-if="!finishing && !dead">本局進度已保留。</span>
           </p>
           <button
             v-if="!dead && (finishing || tries < 2)"
@@ -469,6 +535,16 @@ onBeforeUnmount(() => {
           >
             <RotateCcw :size="15" />
             重試 {{ retrySeconds ? retrySeconds + ' 秒' : '' }}
+          </button>
+          <button
+            v-if="!dead && usesCloud && !finishing && tries >= 2"
+            type="button"
+            data-testid="recover"
+            :disabled="!!retrySeconds"
+            @click="recover"
+          >
+            <RotateCcw :size="15" />
+            繼續本局{{ retrySeconds ? ' · ' + retrySeconds + ' 秒' : '' }}
           </button>
           <button v-if="mode === 'live' && !finishing" @click="emit('demo')">
             <WifiOff :size="15" />
@@ -497,7 +573,7 @@ onBeforeUnmount(() => {
             class="send"
             data-testid="send"
             aria-label="送出"
-            :disabled="privacyNotice || busy || !draft.trim() || count > 300"
+            :disabled="privacyNotice || busy || composing || !draft.trim() || count > 300"
           >
             <SendHorizontal :size="22" />
           </button>
@@ -512,7 +588,7 @@ onBeforeUnmount(() => {
     >
       <section role="dialog" class="dialog compact">
         <h2>結束這次聊天？</h2>
-        <p>已完成的回合都會收進聊天檢討。確認前仍會計時。</p>
+        <p>已完成的回合都會收進聊天檢討。{{ phase === 'error' ? '目前已暫停計時。' : '確認前仍會計時。' }}</p>
         <div class="row-actions">
           <button class="btn light" @click="confirmExit = false">繼續聊</button>
           <button class="btn primary" data-testid="settle" @click="finish">看結算</button>
