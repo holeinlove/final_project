@@ -1014,8 +1014,8 @@
     },
     {
       "path": "source/tests/course-site.mjs",
-      "size": 5652,
-      "sha256": "7b8bc40c87fb65d909deacdb0f597dfee032f1db2a15b0bcdef193553673a214"
+      "size": 6150,
+      "sha256": "b8e8080ff418db8f2a312e0db6232017c081fec1ce776f3ff8083220275a3ef6"
     },
     {
       "path": "source/tests/dialogue.test.ts",

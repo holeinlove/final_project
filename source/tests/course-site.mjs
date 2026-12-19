@@ -69,6 +69,18 @@ try {
     }
     await p.getByRole('link', { name: '查看實測' }).click()
     await p.locator('.experiment:visible').waitFor()
+    // The first visible card precedes a large inline screenshot. Don't
+    // interrupt its HTML download when switching to offline verification.
+    const initial = await p.evaluate(() => [
+      document.readyState,
+      document.querySelectorAll('.experiment:not([hidden]) li').length,
+    ])
+    await p.waitForLoadState('load', { timeout: 60000 })
+    console.log(
+      'Cloud page on first paint / after load',
+      initial,
+      await p.locator('.experiment:visible li').count(),
+    )
     const selectors = p.locator('.cases button')
     assert.equal(await selectors.count(), 4)
     await context.setOffline(true)
