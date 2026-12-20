@@ -1,6 +1,6 @@
 # 心動頻率 Heartline
 
-[線上遊玩](https://holeinlove.github.io/final_project/) · [雲端對話實測](https://holeinlove.github.io/final_project/Heartline-cloud.html) · [角色劇場](https://holeinlove.github.io/final_project/#studio) · [下載中心](https://holeinlove.github.io/final_project/downloads.html) · [對話與生成紀錄](https://holeinlove.github.io/final_project/Heartline-conversation.html)
+[最終開發 Prompt 與規格 v2.0](Chat_Dating_Simulator_Work_Spec_v2_0.md) · [線上遊玩](https://holeinlove.github.io/final_project/) · [雲端對話實測](https://holeinlove.github.io/final_project/Heartline-cloud.html) · [角色劇場](https://holeinlove.github.io/final_project/#studio) · [下載中心](https://holeinlove.github.io/final_project/downloads.html) · [對話與生成紀錄](https://holeinlove.github.io/final_project/Heartline-conversation.html)
 
 ![心動頻率首頁](evidence/v2.1/web-home.png)
 
@@ -39,7 +39,7 @@ pnpm dev
 
 自架的副本預設只使用裝置模型或規則練習，原站後端只接受兩個正式網域。伺服器與部署說明見 [FREE-AI.md](FREE-AI.md)。網頁版輸出位於 `.data/static`，在 HTTPS 網站連同 engine 子目錄提供服務。`pnpm dev` 啟動的是 Nuxt 本機版。無模型也能進入示範模式。如要在 Windows 用本機 AI，請在 `%LOCALAPPDATA%\ChatDatingStudio\runtime` 放置 [Qwen3-4B-Instruct-2507-Q5_K_M.gguf](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF)，在子目錄 `llama` 放入 [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13335) 的 llama-server.exe 和相應 DLL。先完成上方的 verify，再雙擊 `Start-Heartline.cmd`。使用 `Stop-Heartline.cmd` 停止這份程式啟動的服務。已有推論伺服器時，可參考 .env.example 設定後端環境變數。請勿將憑證提交到版本庫。
 
-[規格書](Heartline-spec.md) · [驗收紀錄](ITERATION-AND-ACCEPTANCE.md) · [離線使用說明](PORTABLE-README.md) · [作業摘要](SUBMISSION-v2.0.md)
+[原始規格 v1.1](Heartline-spec.md) · [驗收紀錄](ITERATION-AND-ACCEPTANCE.md) · [離線使用說明](PORTABLE-README.md) · [作業摘要](SUBMISSION-v2.0.md)
 
 ### AI 協作範圍
 

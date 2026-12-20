@@ -58,6 +58,11 @@
       "sha256": "9215cc5aa522050e1b4091fb60e858c60b4e52013e48e2d9aa44ae99c5028639"
     },
     {
+      "path": "Chat_Dating_Simulator_Work_Spec_v2_0.md",
+      "size": 14051,
+      "sha256": "e36f8f73697783869367e9f4501bbf058f8c0ec92c93456fdd22d8757f04bc22"
+    },
+    {
       "path": "downloads.html",
       "size": 6455,
       "sha256": "92595c03ef95cae117ab8ceb3496ccdf993a365215398b44885e2007cc843e0f"
@@ -464,8 +469,8 @@
     },
     {
       "path": "README.md",
-      "size": 5007,
-      "sha256": "9e9b3b7ae7adbd1b9368edfbe66467b1e6553be81c28eacbb87a8f2c65d0caad"
+      "size": 5096,
+      "sha256": "65abc251e0610d5595654806cdff226a7baace0c4298f70439f6692281d5de17"
     },
     {
       "path": "source/.env.example",
